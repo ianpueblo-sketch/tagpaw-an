@@ -150,7 +150,8 @@ create trigger on_auth_user_created after insert on auth.users
 create or replace function protect_profile_fields() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin
-  if not is_admin() then
+  -- auth.uid() is null in the SQL Editor / service role, which is allowed to change roles
+  if auth.uid() is not null and not is_admin() then
     new.role := old.role;
     new.active := old.active;
   end if;
