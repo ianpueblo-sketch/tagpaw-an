@@ -25,7 +25,7 @@ export function AuthProvider({ children }) {
     session, profile, loading,
     refresh: () => loadProfile(session),
     signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
-    signUp: (email, password, full_name) => supabase.auth.signUp({ email, password, options: { data: { full_name } } }),
+    signUp: (email, password, full_name) => supabase.auth.signUp({ email, password, options: { data: { full_name }, emailRedirectTo: window.location.origin + import.meta.env.BASE_URL } }),
     signOut: () => supabase.auth.signOut(),
   };
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
