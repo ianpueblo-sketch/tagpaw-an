@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth, homeFor } from './auth';
 import { Shell } from './components/Layout';
+import AppFrame from './components/AppFrame';
 import Home from './pages/Home';
 import { SignIn, SignUp } from './pages/Auth';
 import About from './pages/About';
@@ -44,6 +45,9 @@ export default function App() {
         <Route path="/quiz" element={<Guard roles={['user']}><Quiz /></Guard>} />
         <Route path="/results" element={<Guard roles={['user']}><Results /></Guard>} />
         <Route path="/apply/:id" element={<Guard roles={['user']}><Apply /></Guard>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Route>
+      <Route element={<Guard><AppFrame /></Guard>}>
         <Route path="/dashboard" element={<Guard roles={['user']}><Dashboard /></Guard>} />
         <Route path="/rescuer" element={<Guard roles={['rescuer']}><Rescuer /></Guard>} />
         <Route path="/admin" element={<Guard roles={['admin']}><AdminLayout /></Guard>}>
@@ -56,7 +60,6 @@ export default function App() {
           <Route path="users" element={<UsersSettings />} />
           <Route path="audit" element={<AuditLog />} />
         </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   );

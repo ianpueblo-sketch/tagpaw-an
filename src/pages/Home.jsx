@@ -1,69 +1,101 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
-import { PetPhoto, Pill, Chips, statusKind } from '../components/ui';
+import { useAuth } from '../auth';
+import { PetPhoto, Seg } from '../components/ui';
+import Icon from '../components/Icon';
 import ReportModal from '../components/ReportModal';
 import DonateModal from '../components/DonateModal';
 
-function PetCard({ pet, story }) {
+function PetCard({ pet, badge, saved, onSave }) {
+  const traits = (pet.temperament || '').split(/,| and /).map((t) => t.trim()).filter(Boolean).slice(0, 3);
   return (
     <Link to={`/pets/${pet.id}`} className="petcard">
-      <PetPhoto pet={pet} />
+      <PetPhoto pet={pet}>
+        <span className="badge">{badge}</span>
+        <button className={`heart ${saved ? 'on' : ''}`} aria-label="Save pet" onClick={(e) => { e.preventDefault(); e.stopPropagation(); onSave(pet); }}><Icon name="heart" size={16} /></button>
+      </PetPhoto>
       <div className="body">
-        <div className="row between"><h3>{pet.name}</h3><Pill kind={statusKind(pet.status)}>{story ? (pet.source_report ? 'Rescued' : 'Adopted') : pet.status}</Pill></div>
-        <p className="small">{pet.species} · {pet.age_years ?? '?'} yr · {pet.sex || ''} · {pet.size || ''}</p>
-        {pet.temperament && <p className="small">{pet.temperament}</p>}
+        <div className="name"><h3>{pet.name}</h3><span>{pet.species}</span></div>
+        <p className="small">{pet.age_years ?? '?'} {pet.age_years === 1 ? 'year' : 'years'} · {pet.sex} · {pet.size}</p>
+        {traits.length > 0 && <div className="traits">{traits.map((t) => <span key={t}>{t}</span>)}</div>}
+        {pet.story && <p className="small" style={{ display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{pet.story}</p>}
+        <div className="more"><span>{badge === 'Ready' ? `Meet ${pet.name}` : 'Read the story'}</span><Icon name="arrow" size={16} /></div>
       </div>
     </Link>
   );
 }
 
-function Section({ title, pets, story }) {
+function Section({ eyebrow, title, pets, badge, saved, onSave, extra, speciesFilter, id }) {
   const [sp, setSp] = useState('All');
-  const shown = pets.filter((p) => sp === 'All' || p.species === sp.slice(0, -1));
+  const f = speciesFilter ?? sp;
+  const shown = pets.filter((p) => f === 'All' || p.species === f.slice(0, -1));
   return (
-    <section className="stack">
-      <div className="row between">{title ? <h2>{title}</h2> : <span />}<Chips items={['All', 'Dogs', 'Cats']} value={sp} onChange={setSp} /></div>
-      <div className="grid g3">{shown.map((p) => <PetCard key={p.id} pet={p} story={story} />)}{!shown.length && <p>No pets to show yet.</p>}</div>
+    <section className="stack" id={id}>
+      <div className="sechead"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>
+        <div className="row">{extra}<Seg items={['All', 'Dogs', 'Cats']} value={f} onChange={setSp} /></div></div>
+      <div className="grid g3">{shown.map((p) => <PetCard key={p.id} pet={p} badge={badge} saved={saved.has(p.id)} onSave={onSave} />)}{!shown.length && <p>No pets to show yet.</p>}</div>
     </section>
   );
 }
 
 export default function Home() {
+  const { profile } = useAuth();
+  const nav = useNavigate();
   const [pets, setPets] = useState([]);
+  const [saved, setSaved] = useState(new Set());
   const [q, setQ] = useState('');
   const [modal, setModal] = useState(null);
+  const readyRef = useRef(null);
   useEffect(() => { supabase.from('pets').select('*').order('created_at', { ascending: false }).then(({ data }) => setPets(data || [])); }, []);
+  useEffect(() => { if (profile) supabase.from('saved_pets').select('pet_id').eq('user_id', profile.id).then(({ data }) => setSaved(new Set((data || []).map((r) => r.pet_id)))); }, [profile]);
+
+  async function toggleSave(pet) {
+    if (!profile) return nav('/signin');
+    const s = new Set(saved);
+    if (s.has(pet.id)) { s.delete(pet.id); await supabase.from('saved_pets').delete().eq('user_id', profile.id).eq('pet_id', pet.id); }
+    else { s.add(pet.id); await supabase.from('saved_pets').insert({ user_id: profile.id, pet_id: pet.id }); }
+    setSaved(s);
+  }
   const ready = pets.filter((p) => p.status === 'Ready for Adoption' && p.name.toLowerCase().includes(q.toLowerCase()));
   const adopted = pets.filter((p) => p.status === 'Adopted');
   const rescued = pets.filter((p) => p.source_report && p.status !== 'Adopted');
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
-  const adoptedThisMonth = adopted.filter((p) => p.adopted_at && new Date(p.adopted_at) >= month).length;
+  const thisMonth = adopted.filter((p) => p.adopted_at && new Date(p.adopted_at) >= month).length;
+  const [filter, setFilter] = useState('All');
+  const goFilter = (f) => { setFilter(f); readyRef.current?.scrollIntoView({ behavior: 'smooth' }); };
+  const Tile = ({ icon, title, sub, onClick }) => <button className="tile" onClick={onClick}><span className="ic"><Icon name={icon} size={20} /></span><span><b>{title}</b><small>{sub}</small></span><span className="go"><Icon name="up" size={14} /></span></button>;
 
   return (
-    <div className="wrap stack" style={{ gap: 40 }}>
-      <div className="hero">
-        <span className="eyebrow">A Heart for Paws Gensan</span>
-        <h1>Every pet deserves a place to call home.</h1>
-        <p>Browse animals looking for a family, report a stray that needs help, or support the shelter. Sign in when you are ready to adopt.</p>
-        <div className="row">
-          <button className="btn primary" onClick={() => setModal('report')}>Report a stray</button>
-          <button className="btn" onClick={() => setModal('donate')}>Support our shelter</button>
-          <Link className="btn" to="/quiz">Take the match quiz</Link>
+    <div className="wrap stack" style={{ gap: 44 }}>
+      <div>
+        <div className="hero">
+          <div className="copy">
+            <span className="eyebrow"><Icon name="paw" size={14} /> Small paws. Big possibilities.</span>
+            <h1>Find your new best friend with <span>TagPaw-an</span></h1>
+            <p>Meet loving pets looking for a safe home and a second chance.</p>
+            <div className="stats">
+              <div><div className="stat">{adopted.length}</div><p className="small">pets adopted</p></div>
+              <div><div className="stat">{thisMonth}</div><p className="small">adopted this month</p></div>
+              <div><div className="stat">{pets.filter((p) => p.status === 'Ready for Adoption').length}</div><p className="small">ready for adoption</p></div>
+            </div>
+          </div>
+          <div className="art"><Icon name="paw" size={150} /><span className="badge">Every pet deserves a place to belong.</span></div>
         </div>
-        <div className="row" style={{ gap: 28, marginTop: 8 }}>
-          <div><div className="stat">{adopted.length}</div><p className="small">pets adopted</p></div>
-          <div><div className="stat">{adoptedThisMonth}</div><p className="small">adopted this month</p></div>
-          <div><div className="stat">{ready.length}</div><p className="small">ready for adoption</p></div>
+        <div className="tiles">
+          <Tile icon="paw" title="Dogs" sub="Find your loyal companion" onClick={() => goFilter('Dogs')} />
+          <Tile icon="cat" title="Cats" sub="Meet your purrfect match" onClick={() => goFilter('Cats')} />
+          <Tile icon="clipboard" title="Match quiz" sub="Find your best fit" onClick={() => nav('/quiz')} />
+          <Tile icon="pin" title="Report" sub="Help a stray get to safety" onClick={() => setModal('report')} />
+          <Tile icon="heart" title="Donate" sub="Give a little. Care a lot." onClick={() => setModal('donate')} />
         </div>
       </div>
 
-      <section className="stack">
-        <div className="row between"><h2>Ready for adoption</h2><input style={{ maxWidth: 260 }} placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-        <Section title="" pets={ready} />
-      </section>
-      <Section title="Adopted pets" pets={adopted} story />
-      {rescued.length > 0 && <Section title="Recently rescued" pets={rescued} story />}
+      <div ref={readyRef} />
+      <Section id="ready" eyebrow="Ready for adoption" title="Pets waiting for a home" pets={ready} badge="Ready" saved={saved} onSave={toggleSave} speciesFilter={filter}
+        extra={<input style={{ width: 200, padding: '9px 14px' }} placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} />} />
+      <Section eyebrow="Adopted pets" title="Meet our adopted pets" pets={adopted} badge="Adopted" saved={saved} onSave={toggleSave} />
+      {rescued.length > 0 && <Section eyebrow="Rescued pets" title="Rescued pets from abuse and neglect" pets={rescued} badge="Rescued" saved={saved} onSave={toggleSave} />}
       {modal === 'report' && <ReportModal onClose={() => setModal(null)} />}
       {modal === 'donate' && <DonateModal onClose={() => setModal(null)} />}
     </div>
