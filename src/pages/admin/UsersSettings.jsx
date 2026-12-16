@@ -1,0 +1,59 @@
+import { useCallback, useEffect, useState } from 'react';
+import { supabase } from '../../supabase';
+import { useAuth } from '../../auth';
+import { DEFAULT_WEIGHTS, audit, downloadCsv, fmtDate, initials } from '../../lib';
+import { Chips, Field, Pill, Toast, Toggle } from '../../components/ui';
+
+const ROLES = ['user', 'rescuer', 'admin'];
+const WLABEL = { living: 'Living space', activity: 'Activity level', experience: 'Experience', time: 'Time at home', pets: 'Other pets' };
+
+export default function UsersSettings() {
+  const { profile } = useAuth();
+  const [users, setUsers] = useState([]);
+  const [weights, setWeights] = useState(DEFAULT_WEIGHTS);
+  const [flags, setFlags] = useState({ email: true, donations: true });
+  const [toast, setToast] = useState('');
+  const load = useCallback(async () => {
+    const [u, s] = await Promise.all([supabase.from('profiles').select('*').order('created_at'), supabase.from('settings').select('*')]);
+    setUsers(u.data || []);
+    const m = Object.fromEntries((s.data || []).map((r) => [r.key, r.value]));
+    if (m.matching_weights) setWeights(m.matching_weights);
+    setFlags({ email: m.notifications?.email ?? true, donations: m.donations_enabled ?? true });
+  }, []);
+  useEffect(() => { load(); }, [load]);
+  const say = (t) => { setToast(t); setTimeout(() => setToast(''), 2200); };
+
+  async function setRole(u, role) {
+    if (u.id === profile.id) return say('You cannot change your own role');
+    await supabase.from('profiles').update({ role }).eq('id', u.id); await audit(profile, `Changed ${u.full_name} to ${role}`); load();
+  }
+  async function toggleActive(u) {
+    if (u.id === profile.id) return say('You cannot deactivate yourself');
+    await supabase.from('profiles').update({ active: !u.active }).eq('id', u.id); await audit(profile, `${u.active ? 'Deactivated' : 'Reactivated'} ${u.full_name}`); load();
+  }
+  async function saveSettings() {
+    await supabase.from('settings').upsert([{ key: 'matching_weights', value: weights }, { key: 'notifications', value: { email: flags.email } }, { key: 'donations_enabled', value: flags.donations }]);
+    await audit(profile, 'Updated system settings and matching weights'); say('Settings saved');
+  }
+  return (
+    <>
+      <div className="row between"><div><span className="eyebrow">Manage user accounts and system settings</span><h1>Users and settings</h1></div>
+        <button className="btn" onClick={() => downloadCsv('users.csv', users.map((u) => ({ name: u.full_name, role: u.role, active: u.active, joined: u.created_at })))}>Export reports</button></div>
+      <div className="split">
+        <div className="card scroll"><h3>User accounts</h3><table className="table"><tbody>
+          {users.map((u) => <tr key={u.id}><td><span className="avatar">{initials(u.full_name)}</span></td><td><b>{u.full_name || '(no name)'}</b><p className="small">{fmtDate(u.created_at)}</p></td>
+            <td><Chips items={ROLES} value={u.role} onChange={(r) => setRole(u, r)} /></td>
+            <td><Pill kind={u.active ? 'green' : 'gray'}>{u.active ? 'Active' : 'Deactivated'}</Pill></td><td><button className="btn sm" onClick={() => toggleActive(u)}>{u.active ? 'Deactivate' : 'Reactivate'}</button></td></tr>)}
+        </tbody></table></div>
+        <div className="card"><h3>System settings</h3>
+          <div className="row between"><span>Email notifications</span><Toggle on={flags.email} onChange={(v) => setFlags({ ...flags, email: v })} /></div>
+          <div className="row between"><span>Donations module</span><Toggle on={flags.donations} onChange={(v) => setFlags({ ...flags, donations: v })} /></div>
+          <hr /><span className="eyebrow">Matching weights</span><p className="small">Relative importance when scoring a pet against a quiz. They are normalised, so they do not have to total 100.</p>
+          {Object.keys(WLABEL).map((k) => <Field key={k} label={`${WLABEL[k]}: ${weights[k]}`}><input type="range" min="0" max="50" value={weights[k] ?? 0} onChange={(e) => setWeights({ ...weights, [k]: Number(e.target.value) })} /></Field>)}
+          <button className="btn primary" onClick={saveSettings}>Save settings</button>
+        </div>
+      </div>
+      <Toast text={toast} />
+    </>
+  );
+}

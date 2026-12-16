@@ -1,0 +1,51 @@
+# TagPaw-an
+
+Web app for A Heart for Paws Gensan: stray reporting, field rescue dispatch, pet adoption and volunteer management.
+React + Vite on the front end, Supabase (Postgres, Auth, Storage) as the database. Works on phones and desktops.
+
+## Roles
+| Role | Lands on | Can do |
+|---|---|---|
+| User | `/dashboard` | Browse pets, take the compatibility test, apply to adopt, report strays, apply as volunteer, donate |
+| Field Rescuer | `/rescuer` | See dispatches, claim one (first claim wins), update Pending / Ongoing / Rescued |
+| Administrator | `/admin` | Verify reports and dispatch, hotspot map with filters, manage pets, review adoption and volunteer applications, donations, users and settings, audit log, CSV export |
+
+## Set up Supabase
+1. Create a project at supabase.com.
+2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it. This creates the tables, row level security, the `photos` storage bucket and sample pets.
+3. In **Authentication > Providers > Email**, leave email sign in on. For quick testing you can turn off "Confirm email".
+4. Copy **Project URL** and **anon public key** from **Project Settings > API**.
+
+## Run locally
+```bash
+cp .env.example .env     # then paste your URL and anon key
+npm install
+npm run dev
+```
+
+## Make yourself the first admin
+Sign up in the app, then run in the SQL Editor:
+```sql
+update profiles set role = 'admin'
+where id = (select id from auth.users where email = 'you@example.com');
+```
+Volunteers become Field Rescuers when an admin approves their application. Admins can change roles under **Users & settings**.
+
+## Put it on GitHub and host it
+```bash
+git init && git add . && git commit -m "TagPaw-an"
+git branch -M main
+git remote add origin https://github.com/YOUR-NAME/YOUR-REPO.git
+git push -u origin main
+```
+To host on GitHub Pages: in the repo go to **Settings > Pages** and set Source to **GitHub Actions**, then add two repository secrets under **Settings > Secrets and variables > Actions**: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Every push to `main` deploys. The anon key is meant to be public; the row level security rules in `schema.sql` are what protect the data. Never put the `service_role` key in this project.
+
+## Statuses (from the paper)
+- Incident: Reported, Verified or Cancelled, Dispatched, Pending, Ongoing, Rescued
+- Applications: Submitted, Approved, Rejected
+- Pets: Not Yet Ready, In Rehabilitation, Ready for Adoption, Adopted
+- A Rescued case adds the animal to the pets list as In Rehabilitation.
+
+## Notes
+- Donations are kept but are not part of the use case diagrams, as the adviser has not finalised them.
+- Matching weights live in the `settings` table and can be changed by an admin.
