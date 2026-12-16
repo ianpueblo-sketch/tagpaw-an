@@ -38,7 +38,7 @@ git branch -M main
 git remote add origin https://github.com/YOUR-NAME/YOUR-REPO.git
 git push -u origin main
 ```
-To host on GitHub Pages: in the repo go to **Settings > Pages** and set Source to **GitHub Actions**, then add two repository secrets under **Settings > Secrets and variables > Actions**: `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. Every push to `main` deploys. The anon key is meant to be public; the row level security rules in `schema.sql` are what protect the data. Never put the `service_role` key in this project.
+To host on GitHub Pages: in the repo go to **Settings > Pages** and set Source to **GitHub Actions**, then run the workflow from the **Actions** tab. The public Supabase URL and publishable key are in `.env.production`, so no secrets are needed. Every push to `main` deploys. The anon key is meant to be public; the row level security rules in `schema.sql` are what protect the data. Never put the `service_role` key in this project.
 
 ## Statuses (from the paper)
 - Incident: Reported, Verified or Cancelled, Dispatched, Pending, Ongoing, Rescued
