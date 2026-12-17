@@ -161,3 +161,4 @@ footer.ft .logo{font-size:18px}footer.ft a:last-child{font-weight:700;color:var(
 .greetrow{display:flex;align-items:center;gap:20px;min-width:0}
 .greetpet{height:124px;flex:none}
 @media(max-width:640px){.greetrow{gap:12px}.greetpet{height:84px}}
+.greetpet.flip{transform:scaleX(-1)}   /* the cat faces left, toward the greeting */

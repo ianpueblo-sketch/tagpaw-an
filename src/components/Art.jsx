@@ -75,12 +75,12 @@ export function QuizLoader({ species }) {
 // One small pet beside a greeting, picked at random each time the page opens: the dog wags its tail, or the cat does a butt-wiggle pounce.
 const GREET = [
   { anim: greetDog, still: greetDogStill, ratio: '283 / 300', label: 'A golden retriever wagging its tail' },
-  { anim: greetCat, still: greetCatStill, ratio: '421 / 300', label: 'A cat doing a butt-wiggle pounce' },
+  { anim: greetCat, still: greetCatStill, ratio: '421 / 300', flip: true, label: 'A cat doing a butt-wiggle pounce' },
 ];
 export function GreetPet() {
   const [pet] = useState(() => GREET[Math.floor(Math.random() * GREET.length)]);
   return (
-    <div className="artbox greetpet" style={{ aspectRatio: pet.ratio }} role="img" aria-label={pet.label}>
+    <div className={`artbox greetpet${pet.flip ? ' flip' : ''}`} style={{ aspectRatio: pet.ratio }} role="img" aria-label={pet.label}>
       <Motion anim={pet.anim} still={pet.still} />
     </div>
   );

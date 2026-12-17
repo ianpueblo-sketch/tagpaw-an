@@ -44,7 +44,7 @@ export default function Dashboard() {
   return (
     <div className="page">
       <div className="pagehead">
-        <div className="greetrow"><GreetPet /><div><span className="eyebrow">Your little corner of kindness</span><h1>Welcome back, {first}.</h1><p className="sub">A future best friend, a little care, and your next steps, all in one place.</p></div></div>
+        <div className="greetrow"><div><span className="eyebrow">Your little corner of kindness</span><h1>Welcome back, {first}.</h1><p className="sub">A future best friend, a little care, and your next steps, all in one place.</p></div><GreetPet /></div>
         <div className="row"><Link className="btn primary" to="/">Browse pets <Icon name="arrow" size={16} /></Link><Link className="btn" to="/volunteer">Be a Volunteer <Icon name="arrow" size={16} /></Link></div>
       </div>
       <div className="grid g3">
