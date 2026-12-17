@@ -1,3 +1,4 @@
+import logoUrl from '../assets/logo.webp';
 const P = {
   home: ['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
   overview: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M14 14h7v7h-7z', 'M3 14h7v7H3z'],
@@ -42,7 +43,7 @@ export default function Icon({ name, size = 18, className = '' }) {
 export function Logo({ light }) {
   return (
     <span className="logo">
-      <span className="logo-mark"><Icon name="paw" size={20} /></span>
+      <img className="logo-img" src={logoUrl} alt="" />
       <span style={light ? { color: '#fff' } : null}>TagPaw-an</span>
     </span>
   );

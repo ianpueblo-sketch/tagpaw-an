@@ -1,3 +1,5 @@
+<p align="center"><img src="src/assets/logo.webp" width="96" alt="TagPaw-an logo"></p>
+
 # TagPaw-an
 
 Web app for A Heart for Paws Gensan: stray reporting, field rescue dispatch, pet adoption and volunteer management.

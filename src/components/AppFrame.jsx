@@ -61,7 +61,7 @@ export default function AppFrame() {
       <header className="topbar">
         <button className="iconbtn burger2" onClick={() => setOpen(!open)} aria-label="Menu"><Icon name="menu" /></button>
         <Link to="/"><Logo /></Link>
-        <div className="loc"><Icon name="pin" size={14} />A Heart for Paws Gensan Inc.</div>
+        <div className="loc"><Icon name="pin" size={14} />A Heart for Paws Gensan</div>
         <div className="who">
           <span className="avatar round">{initials(profile?.full_name)}</span>
           <div className="whotext"><b>{profile?.full_name || 'Account'}</b><span>{ROLE_LABEL[role]}</span></div>

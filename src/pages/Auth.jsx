@@ -4,14 +4,16 @@ import { supabase } from '../supabase';
 import { useAuth, homeFor } from '../auth';
 import { Err } from '../components/ui';
 import Icon from '../components/Icon';
+import { HeroArt } from '../components/Art';
+import logoUrl from '../assets/logo.webp';
 
 function AuthArt() {
   return (
     <div className="authart">
       <span className="chip2"><Icon name="heart" size={14} /> A little love. A whole new life.</span>
-      <Icon name="paw" size={340} className="big" />
-      <div><h2>A new best friend.<br />A fresh beginning.</h2><p>Find a companion, lend a hand, and be part of a community that puts paws first.</p>
-        <p style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 18, fontSize: 12 }}><Icon name="pin" size={14} /> Rooted in General Santos. United by care.</p></div>
+      <HeroArt />
+      <div><h2>A new best friend.<br />A fresh beginning.</h2><p className="authtext">Find a companion, lend a hand, and be part of a community that puts paws first.</p>
+        <p className="authtext" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 18, fontSize: 12 }}><Icon name="pin" size={14} /> Rooted in General Santos. United by care.</p></div>
     </div>
   );
 }
@@ -36,6 +38,7 @@ export function SignIn() {
     <div className="authpage">
       <AuthArt />
       <form className="authform" onSubmit={submit}>
+        <img className="authlogo" src={logoUrl} alt="TagPaw-an" />
         <span className="eyebrow">Good to see you again</span>
         <h1>Welcome to TagPaw-an</h1>
         <p>Sign in to track your adoption applications or stray reports. Rescuers and administrators sign in here too.</p>

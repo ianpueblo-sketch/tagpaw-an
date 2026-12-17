@@ -16,7 +16,8 @@ export default function Results() {
         getWeights(),
       ]);
       if (!t?.length) return setRows([]);
-      setRows((pets || []).map((p) => ({ pet: p, ...scorePet(t[0].answers, p, w) })).sort((x, y) => y.score - x.score));
+      const want = t[0].answers.species;
+      setRows((pets || []).filter((p) => !want || want === 'Either' || p.species === want).map((p) => ({ pet: p, ...scorePet(t[0].answers, p, w) })).sort((x, y) => y.score - x.score));
     })();
   }, [profile.id]);
   if (!rows) return <div className="wrap" style={{ padding: 40 }}>Loading…</div>;

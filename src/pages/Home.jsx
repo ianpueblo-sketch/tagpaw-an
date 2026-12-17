@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
 import { PetPhoto, Seg } from '../components/ui';
+import { HeroArt } from '../components/Art';
 import Icon from '../components/Icon';
 import ReportModal from '../components/ReportModal';
 import DonateModal from '../components/DonateModal';
@@ -80,7 +81,7 @@ export default function Home() {
               <div><div className="stat">{pets.filter((p) => p.status === 'Ready for Adoption').length}</div><p className="small">ready for adoption</p></div>
             </div>
           </div>
-          <div className="art"><Icon name="paw" size={150} /><span className="badge">Every pet deserves a place to belong.</span></div>
+          <div className="art"><HeroArt /><span className="badge">Every pet deserves a place to belong.</span></div>
         </div>
         <div className="tiles">
           <Tile icon="paw" title="Dogs" sub="Find your loyal companion" onClick={() => goFilter('Dogs')} />

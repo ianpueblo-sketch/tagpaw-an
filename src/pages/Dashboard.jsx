@@ -99,7 +99,7 @@ export default function Dashboard() {
           <div className="card"><h3>Your recent activity</h3>
             {activity.map((a, i) => <div className="qrow" key={i}><span className="ic"><Icon name={a.icon} size={16} /></span><div className="grow"><b>{a.title}</b><p className="small">{a.sub}</p><p className="small">{fmtDate(a.t)}</p></div></div>)}
             {!activity.length && <p>Nothing yet.</p>}</div>
-          <div className="card" id="support"><span className="eyebrow"><Icon name="heart" size={12} /> A little extra love</span><h2>Help care for the paws still waiting.</h2><p>Pledge toward food and everyday care at A Heart for Paws Gensan Inc.</p>
+          <div className="card" id="support"><span className="eyebrow"><Icon name="heart" size={12} /> A little extra love</span><h2>Help care for the paws still waiting.</h2><p>Pledge toward food and everyday care at A Heart for Paws Gensan.</p>
             {d.donations.map((x) => <div className="kv" key={x.id}><span>₱{x.amount} · {x.method}</span><Pill kind={statusKind(x.status)}>{x.status}</Pill></div>)}
             <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => setModal('donate')}>Make a pledge <Icon name="heart" size={14} /></button>
             <div className="notice" style={{ fontSize: 11 }}><b>Pledges only. No payment is taken here.</b> Send payment separately by GCash or bank transfer, then confirm the details with the shelter.</div></div>

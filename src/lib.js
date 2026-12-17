@@ -43,6 +43,7 @@ export function downloadCsv(name, rows) {
 export const DEFAULT_WEIGHTS = { living: 25, activity: 25, experience: 20, time: 20, pets: 10 };
 
 export const QUIZ = [
+  { key: 'species', label: 'What would you like to adopt?', options: [['Dog', 'A dog'], ['Cat', 'A cat'], ['Either', 'Either one']] },
   { key: 'living', label: 'Where do you live?', options: [['small', 'Apartment or condo'], ['medium', 'House with a small yard'], ['large', 'House with a large yard']] },
   { key: 'activity', label: 'How active are you?', options: [['1', 'Mostly relaxed'], ['2', 'Moderately active'], ['3', 'Very active, daily exercise']] },
   { key: 'experience', label: 'Have you cared for a pet before?', options: [['none', 'Never'], ['some', 'A little'], ['lots', 'Yes, for years']] },
