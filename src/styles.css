@@ -147,20 +147,6 @@ footer.ft .logo{font-size:18px}footer.ft a:last-child{font-weight:700;color:var(
 /* dog: soft shadow that breathes with the steps */
 @keyframes shadowpulse{0%,100%{transform:scaleX(1);opacity:.16}50%{transform:scaleX(.9);opacity:.1}}
 .dogwalk .shadow{position:absolute;left:24%;width:58%;bottom:-1.5%;height:5%;border-radius:50%;background:var(--ink);filter:blur(5px);animation:shadowpulse .95s ease-in-out infinite}
-/* cat chase: the yarn hops, rolls and trails its thread */
-@keyframes ballhop{0%,100%{transform:translate(0,0)}50%{transform:translate(-3%,-9%)}}
-@keyframes ballroll{to{transform:rotate(-360deg)}}
-@keyframes threadwave{0%,100%{transform:rotate(-3deg) translateY(0)}50%{transform:rotate(5deg) translateY(-6%)}}
-.catchase .ballwrap{position:absolute;animation:ballhop .744s ease-in-out infinite}
-.catchase .cat-ball{left:0;top:0;width:100%;height:100%;animation:ballroll 1.1s linear infinite;transform-origin:50% 50%}
-.catchase .cat-thread{animation:threadwave .744s ease-in-out infinite}
-/* speed streaks and dust */
-@keyframes streak{0%{transform:translateX(0);opacity:0}25%{opacity:.8}100%{transform:translateX(-90%);opacity:0}}
-@keyframes puff{0%{transform:translate(0,0) scale(.3);opacity:0}25%{opacity:.95}100%{transform:translate(70%,-25%) scale(1.15);opacity:0}}
-.spd{position:absolute;height:.9%;border-radius:99px;background:#a8754c;opacity:0;animation:streak .744s ease-out infinite}
-.catchase .c1{right:0;top:30%;width:11%}.catchase .c2{right:2%;top:41%;width:8%;animation-delay:.18s}.catchase .c3{right:0;top:52%;width:10%;animation-delay:.36s}
-.puff{position:absolute;width:4.2%;aspect-ratio:1;border-radius:50%;background:#fdeccb;border:2px solid #b98a5e;opacity:0;animation:puff .9s ease-out infinite}
-.catchase .p1{right:7%;top:78%}.catchase .p2{right:3%;top:70%;animation-delay:.45s;width:3.2%}
 /* loading screen after the quiz */
 .loadscreen{min-height:calc(100vh - 160px);display:flex;align-items:center;justify-content:center;padding:24px}
 .loadcard{width:100%;max-width:560px;text-align:center;background:var(--tint);border-radius:32px;padding:36px 32px 34px;display:flex;flex-direction:column;align-items:center;gap:10px}

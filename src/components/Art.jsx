@@ -5,11 +5,8 @@ import dogAnim from '../assets/art/dog.webp';
 import dogStill from '../assets/art/dog-still.webp';
 import catAnim from '../assets/art/cat.webp';
 import catStill from '../assets/art/cat-still.webp';
-import catBall from '../assets/art/cat-ball.webp';
-import catThread from '../assets/art/cat-thread.webp';
 
-// The people and pets are animated pictures (a skeleton-driven loop, pre-rendered), so every leg,
-// head and tail really moves. The still frame shows instantly while the animation downloads,
+// The people and pets are animated pictures made from frame-by-frame drawings. The still frame shows instantly while the animation downloads,
 // and it is the only thing shown to people who have "reduce motion" turned on.
 function Motion({ anim, still }) {
   const [ready, setReady] = useState(false);
@@ -31,7 +28,7 @@ export const preloadLoaders = () => [catAnim, dogAnim].forEach((src) => { const 
 // The couple on the picnic blanket: she pets the cat, the dog wags its tail and nods.
 export function HeroArt({ className = '' }) {
   return (
-    <div className={`artbox couple ${className}`} style={{ aspectRatio: '700 / 512' }} role="img" aria-label="A couple sitting with their cat and dog">
+    <div className={`artbox couple ${className}`} style={{ aspectRatio: '540 / 402' }} role="img" aria-label="A couple sitting with their cat and dog">
       <Motion anim={coupleAnim} still={coupleStill} />
     </div>
   );
@@ -40,24 +37,18 @@ export function HeroArt({ className = '' }) {
 // Loading screen for people who want a dog.
 export function DogLoader() {
   return (
-    <div className="artbox dogwalk" style={{ aspectRatio: '560 / 457' }} role="img" aria-label="A dog walking proudly with a bone in its mouth">
+    <div className="artbox dogwalk" style={{ aspectRatio: '416 / 329' }} role="img" aria-label="A dog walking proudly with a bone in its mouth">
       <span className="shadow" />
       <Motion anim={dogAnim} still={dogStill} />
     </div>
   );
 }
 
-// Loading screen for people who want a cat. The cat gallops; the yarn is separate so it can roll and hop.
-const BALL = { left: '1.057%', top: '66.807%', width: '19.287%', height: '30.462%' };
-const THREAD = { left: '16.645%', top: '84.664%', width: '37.913%', height: '13.655%', transformOrigin: '3.48% 56.92%' };
+// Loading screen for people who want a cat.
 export function CatLoader() {
   return (
-    <div className="artbox catchase" style={{ aspectRatio: '757 / 476' }} role="img" aria-label="A cat chasing a ball of yarn">
+    <div className="artbox catchase" style={{ aspectRatio: '417 / 262' }} role="img" aria-label="A cat chasing a ball of yarn">
       <Motion anim={catAnim} still={catStill} />
-      <img className="cat-thread" src={catThread} alt="" draggable="false" style={THREAD} />
-      <span className="ballwrap" style={BALL}><img className="cat-ball" src={catBall} alt="" draggable="false" /></span>
-      <i className="spd c1" /><i className="spd c2" /><i className="spd c3" />
-      <i className="puff p1" /><i className="puff p2" />
     </div>
   );
 }
