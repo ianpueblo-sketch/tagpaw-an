@@ -40,15 +40,27 @@ export function downloadCsv(name, rows) {
 }
 
 // ---------- adoption matching ----------
-export const DEFAULT_WEIGHTS = { living: 25, activity: 25, experience: 20, time: 20, pets: 10 };
+export const DEFAULT_WEIGHTS = { activity: 20, living: 15, experience: 15, kids: 15, pets: 15, time: 10, care: 10 };
 
+// Seven matching criteria from the paper (Table 3.2), plus the species choice that filters the list first.
 export const QUIZ = [
-  { key: 'species', label: 'What would you like to adopt?', options: [['Dog', 'A dog'], ['Cat', 'A cat'], ['Either', 'Either one']] },
-  { key: 'living', label: 'Where do you live?', options: [['small', 'Apartment or condo'], ['medium', 'House with a small yard'], ['large', 'House with a large yard']] },
-  { key: 'activity', label: 'How active are you?', options: [['1', 'Mostly relaxed'], ['2', 'Moderately active'], ['3', 'Very active, daily exercise']] },
-  { key: 'experience', label: 'Have you cared for a pet before?', options: [['none', 'Never'], ['some', 'A little'], ['lots', 'Yes, for years']] },
-  { key: 'time', label: 'How many hours are you home each day?', options: [['low', 'Under 4 hours'], ['mid', '4 to 8 hours'], ['high', 'More than 8 hours']] },
-  { key: 'pets', label: 'Do you have other pets at home?', options: [['no', 'No'], ['yes', 'Yes']] },
+  { key: 'species', short: 'Looking for', label: 'What would you like to adopt?', hint: 'Choose the kind of companion you have in mind; you can pick either',
+    why: 'This only filters the list. It is not part of the match score.',
+    options: [['Dog', 'A dog', 'Walks, play and a loyal shadow at home'], ['Cat', 'A cat', 'Independent, cuddly and happy indoors'], ['Either', 'Either is fine', 'Show me both dogs and cats']] },
+  { key: 'living', short: 'Home', label: 'Where do you live?', hint: 'Space matters most for larger and more energetic pets',
+    options: [['small', 'Apartment or condo', 'Best for small pets and calm cats'], ['medium', 'House with a small yard', 'Room for most medium-sized pets'], ['large', 'House with a large yard', 'Space for big, active dogs']] },
+  { key: 'activity', short: 'Activity', label: 'How active are you?', hint: 'Pick the answer that is true most days, not on your best day',
+    options: [['1', 'Mostly relaxed', 'Better for calm, low-energy pets'], ['2', 'Moderately active', 'Room for walks, play and some training'], ['3', 'Very active, daily exercise', 'Good for young or high-energy pets']] },
+  { key: 'experience', short: 'Pet experience', label: 'Have you cared for a pet before?', hint: 'First-time adopters are welcome; some pets just need more patience',
+    options: [['none', 'Never', 'This would be my first pet'], ['some', 'A little', 'I have helped care for a family pet'], ['lots', 'Yes, for years', 'I have raised or trained pets myself']] },
+  { key: 'kids', short: 'Children', label: 'Are there children in your home?', hint: 'Some pets are shy or rough-and-tumble, so this helps us choose gentle matches',
+    options: [['none', 'No children', 'Adults only, or children visit rarely'], ['older', 'Older children', 'Children aged 6 and up'], ['young', 'Young children', 'Children under 6 live or visit often']] },
+  { key: 'pets', short: 'Other pets', label: 'Do you have other pets at home?', hint: 'We check which pets get along with dogs and cats',
+    options: [['no', 'No other pets', 'This pet would be the only one'], ['yes', 'Yes, I have pets', 'The new pet must get along with them']] },
+  { key: 'time', short: 'Time alone', label: 'How long would a pet be alone on a typical day?', hint: 'Count the hours when nobody is home',
+    options: [['high', 'Less than 4 hours', 'Someone is usually home'], ['mid', '4 to 8 hours', 'A normal work or school day'], ['low', 'More than 8 hours', 'The pet would spend long days alone']] },
+  { key: 'care', short: 'Care budget', label: 'What can you set aside for food, grooming and vet care?', hint: 'Roughly per month; vaccines and check-ups are part of caring for a pet',
+    options: [['1', 'Basic care', 'Up to about PHP 1,500 a month'], ['2', 'Steady care', 'About PHP 1,500 to 3,500 a month'], ['3', 'Extra care', 'More than PHP 3,500, for grooming or medical needs']] },
 ];
 
 // Each part returns 0..1. Weights come from the settings table and are normalised.
@@ -63,13 +75,17 @@ export function scorePet(answers, pet, weights = DEFAULT_WEIGHTS) {
   const timeIdx = { low: 0, mid: 1, high: 2 }[answers.time] ?? 1;
   const time = pet.species === 'Dog' ? [0.3, 0.7, 1][timeIdx] : [0.7, 0.9, 1][timeIdx];
   const pets = answers.pets === 'yes' ? (pet.good_with_pets ? 1 : 0.2) : 1;
-  const parts = { living, activity, experience, time, pets };
-  const total = Object.values(weights).reduce((a, b) => a + Number(b), 0) || 1;
-  const score = Math.round(100 * Object.keys(parts).reduce((s, k) => s + parts[k] * Number(weights[k] ?? 0), 0) / total);
+  const kidsOk = pet.good_with_kids !== false;
+  const kids = answers.kids === 'young' ? (kidsOk ? 1 : 0.1) : answers.kids === 'older' ? (kidsOk ? 1 : 0.6) : 1;
+  const care = 1 - Math.abs((Number(answers.care) || 2) - (pet.care_level || 2)) / 2;
+  const parts = { activity, living, experience, kids, pets, time, care };
+  const w = { ...DEFAULT_WEIGHTS, ...weights };
+  const total = Object.values(w).reduce((a, b) => a + Number(b), 0) || 1;
+  const score = Math.round(100 * Object.keys(parts).reduce((s, k) => s + parts[k] * Number(w[k] ?? 0), 0) / total);
   return { score, breakdown: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, Math.round(v * 100)])) };
 }
 
 export async function getWeights() {
   const { data } = await supabase.from('settings').select('value').eq('key', 'matching_weights').maybeSingle();
-  return data?.value || DEFAULT_WEIGHTS;
+  return { ...DEFAULT_WEIGHTS, ...(data?.value || {}) };
 }

@@ -162,3 +162,22 @@ footer.ft .logo{font-size:18px}footer.ft a:last-child{font-weight:700;color:var(
 .greetpet{height:124px;flex:none}
 @media(max-width:640px){.greetrow{gap:12px}.greetpet{height:84px}}
 .greetpet.flip{transform:scaleX(-1)}   /* the cat faces left, toward the greeting */
+
+/* quiz, one question at a time */
+.quizcols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+.qcard{background:#fff;border:1px solid var(--border);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:20px}
+.qprog{display:flex;flex-direction:column;gap:10px}
+.qbar{display:flex;gap:6px}.qbar i{flex:1;height:6px;border-radius:3px;background:var(--gray)}
+.qbar i.done{background:var(--blue)}.qbar i.cur{background:var(--teal)}
+.qtitle{font-size:22px;font-weight:800}
+.qopts{display:flex;flex-direction:column;gap:10px}
+.qopt{display:flex;align-items:center;gap:14px;padding:16px 20px;border:1px solid var(--border);border-radius:16px;background:#fff;font:inherit;text-align:left;color:var(--ink);cursor:pointer}
+.qopt b{display:block;font-size:14px}.qopt small{display:block;font-size:12px;color:var(--muted)}
+.qopt .radio{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--border);background:#fff;position:relative}
+.qopt.on{background:var(--soft);border-color:var(--blue)}
+.qopt.on .radio{border-color:var(--blue)}.qopt.on .radio::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--blue)}
+.qactions{display:flex;justify-content:space-between;gap:12px}
+.qsum{background:#fff;border:1px solid var(--border);border-radius:24px;padding:28px;display:flex;flex-direction:column;gap:12px}
+.qsum h3{font-size:16px;font-weight:800}
+.qnote{background:var(--tint);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:6px}
+@media(max-width:900px){.quizcols{grid-template-columns:1fr}.qcard{padding:22px}}

@@ -5,7 +5,7 @@ import { DEFAULT_WEIGHTS, audit, downloadCsv, fmtDate, initials } from '../../li
 import { Chips, Field, Pill, Toast, Toggle } from '../../components/ui';
 
 const ROLES = ['user', 'rescuer', 'admin'];
-const WLABEL = { living: 'Living space', activity: 'Activity level', experience: 'Experience', time: 'Time at home', pets: 'Other pets' };
+const WLABEL = { activity: 'Activity level', living: 'Living space', experience: 'Pet-care experience', kids: 'Children in household', pets: 'Other pets', time: 'Time left alone', care: 'Care capacity' };
 
 export default function UsersSettings() {
   const { profile } = useAuth();
@@ -17,7 +17,7 @@ export default function UsersSettings() {
     const [u, s] = await Promise.all([supabase.from('profiles').select('*').order('created_at'), supabase.from('settings').select('*')]);
     setUsers(u.data || []);
     const m = Object.fromEntries((s.data || []).map((r) => [r.key, r.value]));
-    if (m.matching_weights) setWeights(m.matching_weights);
+    if (m.matching_weights) setWeights({ ...DEFAULT_WEIGHTS, ...m.matching_weights });
     setFlags({ email: m.notifications?.email ?? true, donations: m.donations_enabled ?? true });
   }, []);
   useEffect(() => { load(); }, [load]);

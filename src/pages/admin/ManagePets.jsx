@@ -4,7 +4,7 @@ import { useAuth } from '../../auth';
 import { PET_STATUSES, audit, uploadPhoto } from '../../lib';
 import { Chips, Err, Field, Pill, statusKind } from '../../components/ui';
 
-const BLANK = { name: '', species: 'Dog', age_years: '', sex: 'Female', size: 'Medium', temperament: '', energy: 2, good_with_pets: true, story: '', status: 'Not Yet Ready' };
+const BLANK = { name: '', species: 'Dog', age_years: '', sex: 'Female', size: 'Medium', temperament: '', energy: 2, good_with_pets: true, good_with_kids: true, care_level: 2, story: '', status: 'Not Yet Ready' };
 
 export default function ManagePets() {
   const { profile } = useAuth();
@@ -25,7 +25,7 @@ export default function ManagePets() {
     e.preventDefault(); setError(null);
     try {
       const photo_url = file ? await uploadPhoto(file) : edit.photo_url;
-      const row = { name: edit.name, species: edit.species, age_years: edit.age_years === '' ? null : Number(edit.age_years), sex: edit.sex, size: edit.size, temperament: edit.temperament, energy: Number(edit.energy), good_with_pets: edit.good_with_pets, story: edit.story, status: edit.status, photo_url, adopted_at: edit.status === 'Adopted' ? (edit.adopted_at || new Date().toISOString()) : null };
+      const row = { name: edit.name, species: edit.species, age_years: edit.age_years === '' ? null : Number(edit.age_years), sex: edit.sex, size: edit.size, temperament: edit.temperament, energy: Number(edit.energy), good_with_pets: edit.good_with_pets, good_with_kids: edit.good_with_kids !== false, care_level: Number(edit.care_level) || 2, story: edit.story, status: edit.status, photo_url, adopted_at: edit.status === 'Adopted' ? (edit.adopted_at || new Date().toISOString()) : null };
       let id = edit.id;
       if (id) { const { error } = await supabase.from('pets').update(row).eq('id', id); if (error) throw error; }
       else { const { data, error } = await supabase.from('pets').insert(row).select().single(); if (error) throw error; id = data.id; }
@@ -55,6 +55,8 @@ export default function ManagePets() {
             <Field label="Size"><Chips items={['Small', 'Medium', 'Large']} value={edit.size} onChange={set('size')} /></Field>
             <Field label="Energy"><Chips items={[[1, 'Calm'], [2, 'Moderate'], [3, 'Very active']]} value={Number(edit.energy)} onChange={set('energy')} /></Field>
             <Field label="Good with other pets"><Chips items={[[true, 'Yes'], [false, 'No']]} value={edit.good_with_pets} onChange={set('good_with_pets')} /></Field>
+            <Field label="Good with young children"><Chips items={[[true, 'Yes'], [false, 'No']]} value={edit.good_with_kids !== false} onChange={set('good_with_kids')} /></Field>
+            <Field label="Care needs (food, grooming, vet)"><Chips items={[[1, 'Basic'], [2, 'Steady'], [3, 'Extra']]} value={Number(edit.care_level) || 2} onChange={set('care_level')} /></Field>
             <Field label="Temperament and care notes"><textarea value={edit.temperament || ''} onChange={(e) => set('temperament')(e.target.value)} /></Field>
             <Field label="Story"><textarea value={edit.story || ''} onChange={(e) => set('story')(e.target.value)} /></Field>
             <Field label="Photo"><input type="file" accept="image/*" onChange={(e) => setFile(e.target.files[0])} /></Field>

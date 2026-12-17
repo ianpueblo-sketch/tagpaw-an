@@ -49,6 +49,8 @@ export default function PetProfile() {
           <div className="card sm">
             <div className="kv"><span>Energy</span><b>{['', 'Calm', 'Moderate', 'Very active'][pet.energy]}</b></div>
             <div className="kv"><span>Good with other pets</span><b>{pet.good_with_pets ? 'Yes' : 'No'}</b></div>
+            <div className="kv"><span>Good with young children</span><b>{pet.good_with_kids === false ? 'No' : 'Yes'}</b></div>
+            <div className="kv"><span>Care needs</span><b>{['', 'Basic', 'Steady', 'Extra'][pet.care_level || 2]}</b></div>
           </div>
           {match && <div className="card sm"><div className="kv"><span>Your match</span><b>{match.score}%</b></div><Bar value={match.score} /></div>}
           {isUser && (

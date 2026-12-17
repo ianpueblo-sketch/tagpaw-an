@@ -28,6 +28,8 @@ create table pets (
   temperament text,
   energy int not null default 2 check (energy between 1 and 3),   -- 1 calm, 3 very active
   good_with_pets boolean not null default true,
+  good_with_kids boolean not null default true,
+  care_level int not null default 2 check (care_level between 1 and 3),
   photo_url text,
   story text,
   status pet_status not null default 'Not Yet Ready',
@@ -248,7 +250,7 @@ create policy "photos upload" on storage.objects for insert to authenticated wit
 
 -- ---------- seed data ----------
 insert into settings (key, value) values
-  ('matching_weights', '{"living": 25, "activity": 25, "experience": 20, "time": 20, "pets": 10}'),
+  ('matching_weights', '{"activity": 20, "living": 15, "experience": 15, "kids": 15, "pets": 15, "time": 10, "care": 10}'),
   ('notifications', '{"email": true}'),
   ('donations_enabled', 'true')
 on conflict do nothing;

@@ -31,7 +31,7 @@ export default function Results() {
             <PetPhoto pet={pet} />
             <div className="row between"><h3>{pet.name}</h3><Pill kind={i === 0 ? 'green' : i < 3 ? 'blue' : 'gray'}>{i === 0 ? 'Best match' : i < 3 ? 'Good match' : 'Possible match'}</Pill></div>
             <div className="kv"><span>Match</span><b>{score}%</b></div><Bar value={score} />
-            <p className="small">Home {breakdown.living}% · Activity {breakdown.activity}% · Experience {breakdown.experience}%</p>
+            <p className="small">Activity {breakdown.activity}% · Home {breakdown.living}% · Children {breakdown.kids}% · Care {breakdown.care}%</p>
             <Link className="btn sm" to={`/pets/${pet.id}`}>View profile</Link>
           </div>
         ))}
