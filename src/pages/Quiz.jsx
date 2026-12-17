@@ -4,7 +4,7 @@ import { supabase } from '../supabase';
 import { useAuth } from '../auth';
 import { QUIZ } from '../lib';
 import { Chips, Err } from '../components/ui';
-import { QuizLoader } from '../components/Art';
+import { QuizLoader, preloadLoaders } from '../components/Art';
 
 export default function Quiz() {
   const { profile } = useAuth();
@@ -13,7 +13,7 @@ export default function Quiz() {
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(null);
   const timer = useRef();
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { preloadLoaders(); return () => clearTimeout(timer.current); }, []);
   const done = QUIZ.every((q) => a[q.key]);
   async function submit() {
     const { error } = await supabase.from('compatibility_tests').insert({ user_id: profile.id, answers: a });
