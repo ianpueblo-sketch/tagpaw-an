@@ -28,7 +28,7 @@ export const preloadLoaders = () => [catAnim, dogAnim].forEach((src) => { const 
 // The couple on the picnic blanket: she pets the cat, the dog wags its tail and nods.
 export function HeroArt({ className = '' }) {
   return (
-    <div className={`artbox couple ${className}`} style={{ aspectRatio: '1100 / 735' }} role="img" aria-label="A couple sitting with their cat and dog">
+    <div className={`artbox couple ${className}`} style={{ aspectRatio: '1100 / 755' }} role="img" aria-label="A couple sitting with their cat and dog">
       <Motion anim={coupleAnim} still={coupleStill} />
     </div>
   );
