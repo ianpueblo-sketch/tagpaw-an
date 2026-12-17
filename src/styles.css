@@ -156,3 +156,8 @@ footer.ft .logo{font-size:18px}footer.ft a:last-child{font-weight:700;color:var(
 .loadbar i{display:block;height:100%;width:100%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--blue));transform-origin:left;animation:fill 2.8s ease-in-out forwards}
 @keyframes fill{from{transform:scaleX(.04)}to{transform:scaleX(1)}}
 @media (prefers-reduced-motion:reduce){.artbox *,.loadbar i{animation:none!important}.loadbar i{transform:none}}
+
+/* a small pet beside the greeting */
+.greetrow{display:flex;align-items:center;gap:20px;min-width:0}
+.greetpet{height:124px;flex:none}
+@media(max-width:640px){.greetrow{gap:12px}.greetpet{height:84px}}
