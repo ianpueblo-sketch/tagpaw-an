@@ -1,7 +1,7 @@
 -- Demo pets for the defense: aspins (dogs) and puspins (cats). Run once in Supabase > SQL Editor
 -- after update-quiz.sql. Photos are added later in Admin > Manage pets (upload a photo for each).
 insert into public.pets (name, species, age_years, sex, size, temperament, energy, good_with_pets, good_with_kids, care_level, status, story)
-select * from (values
+select name, species, age_years, sex, size, temperament, energy, good_with_pets, good_with_kids, care_level, status::public.pet_status, story from (values
   ('Bantay',  'Dog', 2, 'Male',   'Medium', 'Aspin. Loyal, alert and quick to learn',        3, true,  true,  2, 'Ready for Adoption', 'An aspin found guarding a sari-sari store in Lagao. Loves fetch and long walks.'),
   ('Mocha',   'Dog', 1, 'Female', 'Small',  'Aspin. Playful and affectionate',               2, true,  true,  1, 'Ready for Adoption', 'A small aspin puppy surrendered with her siblings. Already knows how to sit.'),
   ('Kidlat',  'Dog', 3, 'Male',   'Medium', 'Aspin. Energetic and brave',                    3, false, true,  2, 'Ready for Adoption', 'Rescued from the highway in Calumpang. Needs an active owner and no other pets.'),
