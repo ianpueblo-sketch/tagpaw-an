@@ -85,6 +85,24 @@ export function scorePet(answers, pet, weights = DEFAULT_WEIGHTS) {
   return { score, breakdown: Object.fromEntries(Object.entries(parts).map(([k, v]) => [k, Math.round(v * 100)])) };
 }
 
+
+export const CRITERIA = { activity: 'Activity level', living: 'Living space', experience: 'Pet-care experience', kids: 'Children', pets: 'Other pets', time: 'Time alone', care: 'Care needs' };
+
+// Plain-words reason for a score: the strongest matches and anything worth checking.
+const GOOD = { activity: 'its energy suits how active you are', living: 'it fits the space at home', experience: 'it suits your pet experience', kids: 'it is comfortable around children', pets: 'it gets along with other pets', time: 'it copes with your routine', care: 'its care needs fit your budget' };
+const WARN = { activity: 'its energy level is different from yours', living: 'it may need more space than your home has', experience: 'it may need a more experienced owner', kids: 'it may not be comfortable around young children', pets: 'it may not get along with your other pets', time: 'it may not like being alone that long', care: 'its care needs differ from your budget' };
+export function explain(answers, breakdown) {
+  const skip = (k) => (k === 'kids' && answers.kids === 'none') || (k === 'pets' && answers.pets === 'no');
+  const keys = Object.keys(breakdown).filter((k) => !skip(k));
+  const strong = keys.filter((k) => breakdown[k] >= 90).sort((a, b) => DEFAULT_WEIGHTS[b] - DEFAULT_WEIGHTS[a]).slice(0, 2);
+  const weak = keys.filter((k) => breakdown[k] < 70).sort((a, b) => breakdown[a] - breakdown[b]).slice(0, 2);
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const parts = [];
+  if (strong.length) parts.push(`${cap(strong.map((k) => GOOD[k]).join(' and '))}.`);
+  if (weak.length) parts.push(`Worth checking: ${weak.map((k) => WARN[k]).join(' and ')}.`);
+  return parts.join(' ') || 'A fair match on most points.';
+}
+
 export async function getWeights() {
   const { data } = await supabase.from('settings').select('value').eq('key', 'matching_weights').maybeSingle();
   return { ...DEFAULT_WEIGHTS, ...(data?.value || {}) };
