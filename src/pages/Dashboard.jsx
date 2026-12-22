@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
 import { code, fmtDate } from '../lib';
-import { Pill, PetPhoto, statusKind } from '../components/ui';
+import { Pill, PetPhoto, Seg, statusKind } from '../components/ui';
 import Icon from '../components/Icon';
 import { GreetPet } from '../components/Art';
 import ReportModal from '../components/ReportModal';
@@ -16,6 +16,7 @@ export default function Dashboard() {
   const nav = useNavigate();
   const [d, setD] = useState({ apps: [], reports: [], saved: [], vol: [], test: [], donations: [] });
   const [modal, setModal] = useState(null);
+  const [sf, setSf] = useState('All');
   const load = useCallback(async () => {
     const uid = profile.id;
     const [apps, reports, saved, vol, test, donations] = await Promise.all([
@@ -76,9 +77,11 @@ export default function Dashboard() {
 
           <div className="stack" id="saved">
             <div className="row between"><h2>A few familiar faces</h2><Link className="small" to="/"><b>Find more pets ↗</b></Link></div>
-            <div className="grid g3">{d.saved.slice(0, 6).map((p) => (
+            <Seg items={['All', 'Dogs', 'Cats']} value={sf} onChange={setSf} />
+            <div className="grid g3">{d.saved.filter((p) => sf === 'All' || p.species === sf.slice(0, -1)).slice(0, 6).map((p) => (
               <Link key={p.id} to={`/pets/${p.id}`} className="petcard"><PetPhoto pet={p} />
                 <div className="body"><div className="name"><h3>{p.name}</h3><span>{p.species}</span></div><p className="small">{p.age_years} yr · {p.sex} · {p.size}</p><div className="more"><span>Meet {p.name}</span><Icon name="arrow" size={16} /></div></div></Link>))}
+              {d.saved.length > 0 && !d.saved.some((p) => sf === 'All' || p.species === sf.slice(0, -1)) && <p>No saved {sf.toLowerCase()} yet.</p>}
               {!d.saved.length && <p>Nothing saved yet. Tap the heart on a pet to keep it here.</p>}</div>
           </div>
 
