@@ -27,14 +27,14 @@ function PetCard({ pet, badge, saved, onSave }) {
   );
 }
 
-function Section({ eyebrow, title, pets, badge, saved, onSave, extra, speciesFilter, id }) {
+function Section({ eyebrow, title, pets, badge, saved, onSave, extra, speciesFilter, onFilter, id }) {
   const [sp, setSp] = useState('All');
   const f = speciesFilter ?? sp;
   const shown = pets.filter((p) => f === 'All' || p.species === f.slice(0, -1));
   return (
     <section className="stack" id={id}>
       <div className="sechead"><div><span className="eyebrow">{eyebrow}</span><h2>{title}</h2></div>
-        <div className="row">{extra}<Seg items={['All', 'Dogs', 'Cats']} value={f} onChange={setSp} /></div></div>
+        <div className="row">{extra}<Seg items={['All', 'Dogs', 'Cats']} value={f} onChange={onFilter || setSp} /></div></div>
       <div className="grid g3">{shown.map((p) => <PetCard key={p.id} pet={p} badge={badge} saved={saved.has(p.id)} onSave={onSave} />)}{!shown.length && <p>No pets to show yet.</p>}</div>
     </section>
   );
@@ -93,7 +93,7 @@ export default function Home() {
       </div>
 
       <div ref={readyRef} />
-      <Section id="ready" eyebrow="Ready for adoption" title="Pets waiting for a home" pets={ready} badge="Ready" saved={saved} onSave={toggleSave} speciesFilter={filter}
+      <Section id="ready" eyebrow="Ready for adoption" title="Pets waiting for a home" pets={ready} badge="Ready" saved={saved} onSave={toggleSave} speciesFilter={filter} onFilter={setFilter}
         extra={<input style={{ width: 200, padding: '9px 14px' }} placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} />} />
       <Section eyebrow="Adopted pets" title="Meet our adopted pets" pets={adopted} badge="Adopted" saved={saved} onSave={toggleSave} />
       {rescued.length > 0 && <Section eyebrow="Rescued pets" title="Rescued pets from abuse and neglect" pets={rescued} badge="Rescued" saved={saved} onSave={toggleSave} />}
