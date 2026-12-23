@@ -23,6 +23,11 @@ export function useMine(...keys) {
     setError(res.find((r) => r.error)?.error || null);
     setD(Object.fromEntries(names.map((k, i) => [k, k === 'saved' ? (res[i].data || []).map((s) => s.pets).filter((p) => p && !p.archived_at) : res[i].data || []])));
   }, [profile.id, list]);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => {
+    load();
+    const back = () => { if (!document.hidden) load(); }; // fresh status when they return to the page
+    document.addEventListener('visibilitychange', back);
+    return () => document.removeEventListener('visibilitychange', back);
+  }, [load]);
   return { d, load, error, profile };
 }

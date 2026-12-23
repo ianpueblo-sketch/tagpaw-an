@@ -81,3 +81,17 @@ language sql security definer set search_path = public as $$
 $$;
 revoke execute on function public.mark_congrats_seen(uuid) from public, anon;
 grant execute on function public.mark_congrats_seen(uuid) to authenticated;
+
+-- 7) Adopters see one pop-up when approved for the meet and greet, and one when the adoption is confirmed
+alter table public.adoption_applications
+  add column if not exists approved_seen_at timestamptz,
+  add column if not exists adopted_seen_at timestamptz;
+create or replace function public.mark_adoption_seen(app uuid) returns void
+language sql security definer set search_path = public as $$
+  update adoption_applications
+     set approved_seen_at = coalesce(approved_seen_at, now()),
+         adopted_seen_at = case when outcome = 'Adopted' then coalesce(adopted_seen_at, now()) else adopted_seen_at end
+   where id = app and user_id = auth.uid() and status = 'Approved';
+$$;
+revoke execute on function public.mark_adoption_seen(uuid) from public, anon;
+grant execute on function public.mark_adoption_seen(uuid) to authenticated;

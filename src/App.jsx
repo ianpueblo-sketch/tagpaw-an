@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth, homeFor } from './auth';
 import { Shell } from './components/Layout';
-import VolunteerCongrats from './components/VolunteerCongrats';
+import Celebrations from './components/Celebrations';
 import AppFrame from './components/AppFrame';
 import Home from './pages/Home';
 import { SignIn, SignUp } from './pages/Auth';
@@ -42,7 +42,7 @@ function Guard({ roles, children }) {
 export default function App() {
   return (
     <>
-    <VolunteerCongrats />
+    <Celebrations />
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Home />} />
