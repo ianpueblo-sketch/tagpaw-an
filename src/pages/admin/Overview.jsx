@@ -78,7 +78,7 @@ export default function Overview() {
             {!d.apps.length && <p>No applications waiting.</p>}
           </div>
           <div className="card">
-            <div className="row between"><div><h3>Volunteer application queue</h3><p className="small">Approving an application makes the person a field rescuer.</p></div><Link className="small" to="/admin/volunteers"><b>Open all volunteers ↗</b></Link></div>
+            <div className="row between"><div><h3>Volunteer application queue</h3><p className="small">Field rescue volunteers get dispatches once approved.</p></div><Link className="small" to="/admin/volunteers"><b>Open all volunteers ↗</b></Link></div>
             {d.vols.slice(0, 3).map((v) => <div className="qrow" key={v.id}><span className="avatar">{initials(v.profiles?.full_name)}</span><div className="grow"><b>{v.profiles?.full_name}</b><p className="small">Submitted {fmtDate(v.created_at)} · {v.answers?.roles}</p></div><Link className="btn sm" to="/admin/volunteers">Review</Link></div>)}
             {!d.vols.length && <p>No volunteer applications waiting.</p>}
           </div>

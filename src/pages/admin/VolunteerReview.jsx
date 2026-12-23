@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
-import { VOLUNTEER_LABELS, audit, cap, fmtDate, initials, labelFor } from '../../lib';
+import { VOLUNTEER_LABELS, audit, cap, fmtDate, initials, isFieldRole, labelFor } from '../../lib';
 import { Answers, Chips, Err, Field, Pill, statusKind } from '../../components/ui';
 
 export default function VolunteerReview() {
@@ -24,20 +24,20 @@ export default function VolunteerReview() {
     setError(null);
     const { error } = await supabase.from('volunteer_applications').update(patch).eq('id', cur.id);
     if (error) return setError(error);
-    // approving gives the Field Rescuer role; an administrator keeps their own role
-    if (patch.status === 'Approved' && cur.profiles?.role === 'user') {
+    // field rescue volunteers get the rescuer role; shelter care volunteers and administrators keep theirs
+    if (patch.status === 'Approved' && isFieldRole(cur.answers) && cur.profiles?.role === 'user') {
       const { error: e2 } = await supabase.from('profiles').update({ role: 'rescuer' }).eq('id', cur.user_id);
       if (e2) return setError(e2);
     }
     await audit(profile, note); setReason(''); setSel(null); load();
   }
   const now = () => new Date().toISOString();
-  const approve = () => change({ status: 'Approved', reviewed_at: now() }, `Approved volunteer application: ${name}`);
+  const approve = () => change({ status: 'Approved', reviewed_at: now() }, `Approved volunteer application: ${name} (${isFieldRole(cur.answers) ? 'field rescuer' : 'shelter care'})`);
   const reject = () => change({ status: 'Rejected', reject_reason: reason, reviewed_at: now() }, `Rejected volunteer application: ${name}`);
   const archive = () => change({ archived_at: now() }, `Archived volunteer application: ${name}`);
   return (
     <>
-      <div><span className="eyebrow">Review volunteer application</span><h1>Volunteer review</h1><p>Approving gives the person the field rescuer role. They keep their own dashboard and get dispatches as well.</p></div>
+      <div><span className="eyebrow">Review volunteer application</span><h1>Volunteer review</h1><p>Field rescue volunteers get dispatches once approved. Shelter care volunteers keep a normal account, so contact them about their first day.</p></div>
       <Chips items={['Submitted', 'Approved', 'Rejected'].map((s) => [s, `${s} ${rows.filter((r) => r.status === s).length}`])} value={tab} onChange={(v) => { setTab(v); setSel(null); }} />
       <div className="split">
         <div className="card"><h3>Queue</h3>
@@ -48,7 +48,7 @@ export default function VolunteerReview() {
             <Answers rows={Object.entries(cur.answers).filter(([, v]) => v).map(([k, v]) => [labelFor(VOLUNTEER_LABELS, k), cap(v)])} />
             {cur.status === 'Submitted' ? <>
               <Field label="Rejection reason (only if rejecting)"><input value={reason} onChange={(e) => setReason(e.target.value)} /></Field>
-              <div className="row"><button className="btn primary" onClick={approve}>Approve as field rescuer</button><button className="btn danger" onClick={reject}>Reject</button></div>
+              <div className="row"><button className="btn primary" onClick={approve}>{isFieldRole(cur.answers) ? 'Approve as field rescuer' : 'Approve for shelter care'}</button><button className="btn danger" onClick={reject}>Reject</button></div>
             </> : <><p className="small">Reviewed {fmtDate(cur.reviewed_at)}. {cap(cur.reject_reason)}</p><button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={archive}>Move to archive</button></>}
             <Err error={error} />
           </div>

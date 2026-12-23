@@ -137,6 +137,8 @@ export const VOLUNTEER_ROLES = {
   'Field rescue': { about: 'Go to reported strays and bring them to safety.', experience: ['No experience yet', 'I have helped strays on my own', 'I have worked with a rescue group', 'I have animal first aid or vet training'] },
   'Shelter care': { about: 'Feed, clean, walk and look after the animals at the shelter.', experience: ['No experience yet', 'I take care of my own pets', 'I have fed, bathed or groomed other animals', 'I have worked in a shelter or vet clinic'] },
 };
+// Only field rescue volunteers get the rescuer role and dispatches
+export const isFieldRole = (answers) => !['Shelter care', 'Events'].includes(answers?.roles);
 export const VOLUNTEER_LABELS = { roles: 'Role', experience: 'Experience', experienceDetails: 'More about the experience', availability: 'Availability', phone: 'Phone', barangay: 'Barangay', transport: 'Transport', reason: 'Reason for volunteering' };
 
 export const APPLY_SECTIONS = [
