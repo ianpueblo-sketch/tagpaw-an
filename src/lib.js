@@ -64,20 +64,21 @@ export const QUIZ = [
 ];
 
 // Each part returns 0..1. Weights come from the settings table and are normalised.
+// A detail the shelter marked Unknown (null) counts as half, so it neither helps nor hides the pet.
 export function scorePet(answers, pet, weights = DEFAULT_WEIGHTS) {
   const sizeIdx = { Small: 0, Medium: 1, Large: 2 }[pet.size] ?? 1;
   const livingIdx = { small: 0, medium: 1, large: 2 }[answers.living] ?? 1;
   const living = sizeIdx <= livingIdx ? 1 : sizeIdx - livingIdx === 1 ? 0.5 : 0.1;
-  const activity = 1 - Math.abs((Number(answers.activity) || 2) - (pet.energy || 2)) / 2;
+  const activity = pet.energy == null ? 0.5 : 1 - Math.abs((Number(answers.activity) || 2) - pet.energy) / 2;
   const exp = { none: 0, some: 1, lots: 2 }[answers.experience] ?? 1;
-  const need = pet.energy >= 3 || pet.size === 'Large' ? 2 : pet.energy === 2 ? 1 : 0;
+  const need = pet.energy >= 3 || pet.size === 'Large' ? 2 : (pet.energy ?? 2) === 2 ? 1 : 0;
   const experience = exp >= need ? 1 : 0.5;
   const timeIdx = { low: 0, mid: 1, high: 2 }[answers.time] ?? 1;
   const time = pet.species === 'Dog' ? [0.3, 0.7, 1][timeIdx] : [0.7, 0.9, 1][timeIdx];
-  const pets = answers.pets === 'yes' ? (pet.good_with_pets ? 1 : 0.2) : 1;
-  const kidsOk = pet.good_with_kids !== false;
-  const kids = answers.kids === 'young' ? (kidsOk ? 1 : 0.1) : answers.kids === 'older' ? (kidsOk ? 1 : 0.6) : 1;
-  const care = 1 - Math.abs((Number(answers.care) || 2) - (pet.care_level || 2)) / 2;
+  const pets = answers.pets === 'yes' ? (pet.good_with_pets == null ? 0.5 : pet.good_with_pets ? 1 : 0.2) : 1;
+  const kidsOk = pet.good_with_kids;
+  const kids = answers.kids === 'young' ? (kidsOk == null ? 0.5 : kidsOk ? 1 : 0.1) : answers.kids === 'older' ? (kidsOk == null ? 0.8 : kidsOk ? 1 : 0.6) : 1;
+  const care = pet.care_level == null ? 0.5 : 1 - Math.abs((Number(answers.care) || 2) - pet.care_level) / 2;
   const parts = { activity, living, experience, kids, pets, time, care };
   const w = { ...DEFAULT_WEIGHTS, ...weights };
   const total = Object.values(w).reduce((a, b) => a + Number(b), 0) || 1;
@@ -91,7 +92,9 @@ export const CRITERIA = { activity: 'Activity level', living: 'Living space', ex
 // Plain-words reason for a score: the strongest matches and anything worth checking.
 const GOOD = { activity: 'its energy suits how active you are', living: 'it fits the space at home', experience: 'it suits your pet experience', kids: 'it is comfortable around children', pets: 'it gets along with other pets', time: 'it copes with your routine', care: 'its care needs fit your budget' };
 const WARN = { activity: 'its energy level is different from yours', living: 'it may need more space than your home has', experience: 'it may need a more experienced owner', kids: 'it may not be comfortable around young children', pets: 'it may not get along with your other pets', time: 'it may not like being alone that long', care: 'its care needs differ from your budget' };
-export function explain(answers, breakdown) {
+const UNKNOWN = { activity: ['energy', 'its energy level is not known yet'], kids: ['good_with_kids', 'the shelter does not know yet how it is with children'], pets: ['good_with_pets', 'the shelter does not know yet how it is with other pets'], care: ['care_level', 'its care needs are not known yet'] };
+export function explain(answers, breakdown, pet = {}) {
+  const warn = (k) => (UNKNOWN[k] && pet[UNKNOWN[k][0]] === null ? UNKNOWN[k][1] : WARN[k]);
   const skip = (k) => (k === 'kids' && answers.kids === 'none') || (k === 'pets' && answers.pets === 'no');
   const keys = Object.keys(breakdown).filter((k) => !skip(k));
   const strong = keys.filter((k) => breakdown[k] >= 90).sort((a, b) => DEFAULT_WEIGHTS[b] - DEFAULT_WEIGHTS[a]).slice(0, 2);
@@ -99,11 +102,84 @@ export function explain(answers, breakdown) {
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const parts = [];
   if (strong.length) parts.push(`${cap(strong.map((k) => GOOD[k]).join(' and '))}.`);
-  if (weak.length) parts.push(`Worth checking: ${weak.map((k) => WARN[k]).join(' and ')}.`);
+  if (weak.length) parts.push(`Worth checking: ${weak.map(warn).join(' and ')}.`);
   return parts.join(' ') || 'A fair match on most points.';
 }
+
+export const ENERGY = { 1: 'Calm', 2: 'Moderate', 3: 'Very active' };
+export const CARE = { 1: 'Basic', 2: 'Steady', 3: 'Extra' };
+export const yesNo = (v) => (v == null ? 'Unknown' : v ? 'Yes' : 'No');
 
 export async function getWeights() {
   const { data } = await supabase.from('settings').select('value').eq('key', 'matching_weights').maybeSingle();
   return { ...DEFAULT_WEIGHTS, ...(data?.value || {}) };
 }
+
+// ---------- finding an address on the map (OpenStreetMap Nominatim, no key needed) ----------
+const VIEWBOX = '125.02,6.27,125.33,5.93'; // General Santos City
+async function lookup(q) {
+  const p = new URLSearchParams({ q, format: 'jsonv2', limit: '4', countrycodes: 'ph', viewbox: VIEWBOX, bounded: '1' });
+  const r = await fetch(`https://nominatim.openstreetmap.org/search?${p}`);
+  if (!r.ok) throw new Error('The map search is not available right now. Tap the map to place the pin.');
+  return (await r.json()).map((x) => ({ lat: Number(x.lat), lng: Number(x.lon), label: x.display_name.split(',').slice(0, 3).join(',') }));
+}
+// Returns { exact, places }. exact is false when only the barangay was found.
+export async function findAddress(address, barangay) {
+  const city = 'General Santos City';
+  let places = address ? await lookup([address, barangay, city].filter(Boolean).join(', ')) : [];
+  if (!places.length && address) places = await lookup(`${address}, ${city}`);
+  if (places.length) return { exact: true, places };
+  return { exact: false, places: barangay ? await lookup(`${barangay}, ${city}`) : [] };
+}
+
+// ---------- form questions, shared by the form and by everyone who reads the answers ----------
+export const VOLUNTEER_ROLES = {
+  'Field rescue': { about: 'Go to reported strays and bring them to safety.', experience: ['No experience yet', 'I have helped strays on my own', 'I have worked with a rescue group', 'I have animal first aid or vet training'] },
+  'Shelter care': { about: 'Feed, clean, walk and look after the animals at the shelter.', experience: ['No experience yet', 'I take care of my own pets', 'I have fed, bathed or groomed other animals', 'I have worked in a shelter or vet clinic'] },
+};
+export const VOLUNTEER_LABELS = { roles: 'Role', experience: 'Experience', experienceDetails: 'More about the experience', availability: 'Availability', phone: 'Phone', barangay: 'Barangay', transport: 'Transport', reason: 'Reason for volunteering' };
+
+export const APPLY_SECTIONS = [
+  { title: 'About you', fields: [
+    { k: 'fullName', label: 'Full name' }, { k: 'age', label: 'Age', type: 'number' },
+    { k: 'phone', label: 'Phone', type: 'tel', ph: '0917 000 0000' }, { k: 'email', label: 'Email address', type: 'email' },
+    { k: 'occupation', label: 'Occupation', ph: 'Teacher, student, business owner' },
+    { k: 'social', label: 'Facebook or other social account', optional: true },
+  ] },
+  { title: 'Your home', fields: [
+    { k: 'address', label: 'Home address', wide: true },
+    { k: 'housing', label: 'Home type', items: ['House', 'Apartment', 'Condo'] },
+    { k: 'ownership', label: 'Ownership', items: ['I own', 'I rent', 'I live with family'] },
+    { k: 'petsAllowed', label: 'Are pets allowed where you live?', items: ['Yes', 'No', 'Not sure'] },
+    { k: 'yard', label: 'Do you have a fenced yard or safe outdoor space?', items: ['Yes', 'No'] },
+    { k: 'sleeps', label: 'Where will the pet sleep?', items: ['Inside the house', 'Garage or porch', 'Outside'] },
+  ] },
+  { title: 'People and pets at home', fields: [
+    { k: 'adults', label: 'Number of adults', type: 'number' }, { k: 'children', label: 'Number of children', type: 'number' },
+    { k: 'householdAgrees', label: 'Does everyone at home agree to adopt?', items: ['Yes', 'Not yet'] },
+    { k: 'allergies', label: 'Is anyone at home allergic to animals?', items: ['No', 'Yes', 'Not sure'] },
+    { k: 'otherPets', label: 'Other pets at home', items: ['None', 'Dog', 'Cat', 'Both'] },
+    { k: 'otherPetsHealth', label: 'Are your other pets vaccinated?', items: ['Yes', 'Some of them', 'No'], when: (f) => f.otherPets && f.otherPets !== 'None' },
+  ] },
+  { title: 'Caring for the pet', fields: [
+    { k: 'caretaker', label: 'Who will take care of the pet most of the time?' },
+    { k: 'hoursAlone', label: 'Hours the pet will be alone each day', items: ['Less than 4', '4 to 8', 'More than 8'] },
+    { k: 'budget', label: 'Monthly budget for food and vet care', items: ['Up to ₱1,500', '₱1,500 to ₱3,500', 'More than ₱3,500'] },
+    { k: 'experience', label: 'Have you cared for a pet before?', items: ['Never', 'A little', 'Yes, for years'] },
+    { k: 'vet', label: 'Vet clinic you use or plan to use', optional: true },
+    { k: 'movingPlan', label: 'What happens to the pet if you move or can no longer keep it?', type: 'textarea', wide: true },
+    { k: 'reason', label: 'Why do you want to adopt this pet?', type: 'textarea', wide: true },
+  ] },
+  { title: 'Emergency contact', fields: [
+    { k: 'emergencyName', label: 'Name' }, { k: 'emergencyPhone', label: 'Phone', type: 'tel' },
+  ] },
+];
+export const APPLY_LABELS = Object.fromEntries(APPLY_SECTIONS.flatMap((s) => s.fields.map((x) => [x.k, s.title === 'Emergency contact' ? `Emergency contact ${x.label.toLowerCase()}` : x.label])));
+
+export const cap = (v) => { const t = String(v ?? '').trim(); if (/@|^https?:/.test(t)) return t; return t.charAt(0).toUpperCase() + t.slice(1); };
+// "homeType" -> "Home type", for any answer that has no label of its own
+export const labelFor = (labels, k) => labels[k] || cap(k.replace(/([A-Z])/g, ' $1').replace(/_/g, ' ').toLowerCase());
+
+// ---------- where an adoption application stands ----------
+export const appStage = (a) => (a.outcome ? a.outcome : a.status !== 'Approved' ? a.status : a.meet_greet_done_at ? 'Waiting for confirmation' : a.meet_greet_at ? 'Meet and greet set' : 'Approved');
+export const fmtDay = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { dateStyle: 'medium' }) : '');

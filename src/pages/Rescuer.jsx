@@ -11,7 +11,7 @@ export default function Rescuer() {
   const [sel, setSel] = useState(null);
   const [toast, setToast] = useState('');
   const load = useCallback(async () => {
-    const { data } = await supabase.from('stray_reports').select('*').in('status', ['Dispatched', 'Pending', 'Ongoing', 'Rescued']).order('created_at', { ascending: false });
+    const { data } = await supabase.from('stray_reports').select('*').is('archived_at', null).in('status', ['Dispatched', 'Pending', 'Ongoing', 'Rescued']).order('created_at', { ascending: false });
     setRows(data || []);
   }, []);
   useEffect(() => { load(); }, [load]);

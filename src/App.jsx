@@ -11,6 +11,12 @@ import Quiz from './pages/Quiz';
 import Results from './pages/Results';
 import Apply from './pages/Apply';
 import Dashboard from './pages/Dashboard';
+import Applications from './pages/my/Applications';
+import Saved from './pages/my/Saved';
+import Reports from './pages/my/Reports';
+import VolunteerStatus from './pages/my/VolunteerStatus';
+import Support from './pages/my/Support';
+import Archive from './pages/admin/Archive';
 import Rescuer from './pages/Rescuer';
 import AdminLayout from './pages/admin/AdminLayout';
 import Overview from './pages/admin/Overview';
@@ -42,13 +48,18 @@ export default function App() {
         <Route path="/signup" element={<SignUp />} />
         <Route path="/volunteer" element={<Volunteer />} />
         <Route path="/pets/:id" element={<PetProfile />} />
-        <Route path="/quiz" element={<Guard roles={['user']}><Quiz /></Guard>} />
-        <Route path="/results" element={<Guard roles={['user']}><Results /></Guard>} />
-        <Route path="/apply/:id" element={<Guard roles={['user']}><Apply /></Guard>} />
+        <Route path="/quiz" element={<Guard roles={['user', 'rescuer']}><Quiz /></Guard>} />
+        <Route path="/results" element={<Guard roles={['user', 'rescuer']}><Results /></Guard>} />
+        <Route path="/apply/:id" element={<Guard roles={['user', 'rescuer']}><Apply /></Guard>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
       <Route element={<Guard><AppFrame /></Guard>}>
-        <Route path="/dashboard" element={<Guard roles={['user']}><Dashboard /></Guard>} />
+        <Route path="/dashboard" element={<Guard roles={['user', 'rescuer']}><Dashboard /></Guard>} />
+        <Route path="/dashboard/applications" element={<Guard roles={['user', 'rescuer']}><Applications /></Guard>} />
+        <Route path="/dashboard/saved" element={<Guard roles={['user', 'rescuer']}><Saved /></Guard>} />
+        <Route path="/dashboard/reports" element={<Guard roles={['user', 'rescuer']}><Reports /></Guard>} />
+        <Route path="/dashboard/volunteer" element={<Guard roles={['user', 'rescuer']}><VolunteerStatus /></Guard>} />
+        <Route path="/dashboard/support" element={<Guard roles={['user', 'rescuer']}><Support /></Guard>} />
         <Route path="/rescuer" element={<Guard roles={['rescuer']}><Rescuer /></Guard>} />
         <Route path="/admin" element={<Guard roles={['admin']}><AdminLayout /></Guard>}>
           <Route index element={<Overview />} />
@@ -58,6 +69,7 @@ export default function App() {
           <Route path="volunteers" element={<VolunteerReview />} />
           <Route path="donations" element={<Donations />} />
           <Route path="users" element={<UsersSettings />} />
+          <Route path="archive" element={<Archive />} />
           <Route path="audit" element={<AuditLog />} />
         </Route>
       </Route>

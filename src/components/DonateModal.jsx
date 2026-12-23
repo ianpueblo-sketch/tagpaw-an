@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
-import { Modal, Field, Chips, Err } from './ui';
+import { Modal, Field, Group, Chips, Err } from './ui';
 
 export default function DonateModal({ onClose }) {
   const { profile } = useAuth();
@@ -21,7 +21,7 @@ export default function DonateModal({ onClose }) {
       <form className="stack" style={{ gap: 14 }} onSubmit={submit}>
         <Field label="Amount (PHP)"><input type="number" min="1" value={f.amount} onChange={(e) => setF({ ...f, amount: e.target.value })} /></Field>
         <Chips items={[100, 500, 1000, 2500].map((n) => [n, `₱${n}`])} value={Number(f.amount)} onChange={(n) => setF({ ...f, amount: n })} />
-        <Field label="Method"><Chips items={['GCash', 'Bank transfer', 'Cash at shelter']} value={f.method} onChange={(m) => setF({ ...f, method: m })} /></Field>
+        <Group label="Method"><Chips items={['GCash', 'Bank transfer', 'Cash at shelter']} value={f.method} onChange={(m) => setF({ ...f, method: m })} /></Group>
         <Field label="Your name"><input value={f.donor_name} onChange={(e) => setF({ ...f, donor_name: e.target.value })} /></Field>
         <Field label="Note (optional)"><textarea value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} /></Field>
         <Err error={error} />

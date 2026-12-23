@@ -13,12 +13,12 @@ export default function Results() {
     (async () => {
       const [{ data: t }, { data: pets }, w] = await Promise.all([
         supabase.from('compatibility_tests').select('answers').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(1),
-        supabase.from('pets').select('*').eq('status', 'Ready for Adoption'),
+        supabase.from('pets').select('*').eq('status', 'Ready for Adoption').is('archived_at', null),
         getWeights(),
       ]);
       if (!t?.length) return setRows([]);
       const want = t[0].answers.species;
-      setRows((pets || []).filter((p) => !want || want === 'Either' || p.species === want).map((p) => { const r = scorePet(t[0].answers, p, w); return { pet: p, ...r, why: explain(t[0].answers, r.breakdown) }; }).sort((x, y) => y.score - x.score));
+      setRows((pets || []).filter((p) => !want || want === 'Either' || p.species === want).map((p) => { const r = scorePet(t[0].answers, p, w); return { pet: p, ...r, why: explain(t[0].answers, r.breakdown, p) }; }).sort((x, y) => y.score - x.score));
     })();
   }, [profile.id]);
   if (!rows) return <div className="wrap" style={{ padding: 40 }}>Loading…</div>;

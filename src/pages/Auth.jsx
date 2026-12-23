@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth, homeFor } from '../auth';
-import { Err } from '../components/ui';
+import { Err, PasswordInput } from '../components/ui';
 import Icon from '../components/Icon';
 import { HeroArt } from '../components/Art';
 import logoUrl from '../assets/logo.webp';
@@ -19,7 +19,7 @@ function AuthArt() {
 }
 
 function Field2({ label, icon, ...p }) {
-  return <label className="f">{label}<span className="inwrap"><input {...p} />{icon && <Icon name={icon} size={16} />}</span></label>;
+  return <label className="f">{label}{p.type === 'password' ? <PasswordInput {...p} /> : <span className="inwrap"><input {...p} />{icon && <Icon name={icon} size={16} />}</span>}</label>;
 }
 
 export function SignIn() {
@@ -43,7 +43,7 @@ export function SignIn() {
         <h1>Welcome to TagPaw-an</h1>
         <p>Sign in to track your adoption applications or stray reports. Rescuers and administrators sign in here too.</p>
         <Field2 label="Email address" icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <Field2 label="Password" icon="eye" type="password" required placeholder="Enter your password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <Field2 label="Password" type="password" required placeholder="Enter your password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         <Err error={error} />
         <button className="btn primary block">Sign in to portal <Icon name="arrow" size={16} /></button>
         <p style={{ textAlign: 'center' }}>New to our community? <Link to="/signup"><b>Create an account</b></Link></p>
@@ -74,7 +74,7 @@ export function SignUp() {
         <p>Report strays, save pets and apply to adopt.</p>
         <Field2 label="Full name" required placeholder="Alex Reyes" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
         <Field2 label="Email address" icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <Field2 label="Password (6+ characters)" icon="eye" type="password" minLength={6} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <Field2 label="Password (6+ characters)" type="password" minLength={6} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         <Err error={error} />{info && <div className="notice">{info}</div>}
         <button className="btn primary block">Create account <Icon name="arrow" size={16} /></button>
         <p style={{ textAlign: 'center' }}>Already have one? <Link to="/signin"><b>Sign in</b></Link></p>

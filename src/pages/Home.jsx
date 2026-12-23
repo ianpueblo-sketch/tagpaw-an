@@ -48,7 +48,7 @@ export default function Home() {
   const [q, setQ] = useState('');
   const [modal, setModal] = useState(null);
   const readyRef = useRef(null);
-  useEffect(() => { supabase.from('pets').select('*').order('created_at', { ascending: false }).then(({ data }) => setPets(data || [])); }, []);
+  useEffect(() => { supabase.from('pets').select('*').is('archived_at', null).order('created_at', { ascending: false }).then(({ data }) => setPets(data || [])); }, []);
   useEffect(() => { if (profile) supabase.from('saved_pets').select('pet_id').eq('user_id', profile.id).then(({ data }) => setSaved(new Set((data || []).map((r) => r.pet_id)))); }, [profile]);
 
   async function toggleSave(pet) {

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
-import { getWeights, scorePet } from '../lib';
+import { CARE, ENERGY, getWeights, scorePet, yesNo } from '../lib';
 import { Bar, PetPhoto, Pill, statusKind } from '../components/ui';
 
 export default function PetProfile() {
@@ -16,7 +16,7 @@ export default function PetProfile() {
   useEffect(() => {
     (async () => {
       const { data } = await supabase.from('pets').select('*').eq('id', id).maybeSingle();
-      setPet(data);
+      setPet(data || false);
       if (profile && data) {
         const { data: s } = await supabase.from('saved_pets').select('pet_id').eq('user_id', profile.id).eq('pet_id', id);
         setSaved(!!s?.length);
@@ -26,6 +26,7 @@ export default function PetProfile() {
     })();
   }, [id, profile]);
 
+  if (pet === false) return <div className="wrap" style={{ padding: 40 }}><div className="card"><h2>This pet is no longer listed</h2><Link className="btn primary" to="/">See all pets</Link></div></div>;
   if (!pet) return <div className="wrap" style={{ padding: 40 }}>Loading…</div>;
   const needLogin = (go) => (profile ? go() : nav('/signin'));
   const toggleSave = () => needLogin(async () => {
@@ -33,8 +34,8 @@ export default function PetProfile() {
     else await supabase.from('saved_pets').insert({ user_id: profile.id, pet_id: id });
     setSaved(!saved);
   });
-  const adoptable = pet.status === 'Ready for Adoption';
-  const isUser = !profile || profile.role === 'user';
+  const adoptable = pet.status === 'Ready for Adoption' && !pet.archived_at;
+  const isUser = !profile || profile.role !== 'admin';
 
   return (
     <div className="wrap" style={{ paddingTop: 32 }}>
@@ -47,10 +48,10 @@ export default function PetProfile() {
           {pet.temperament && <div className="chips">{pet.temperament.split(/,| and /).map((t) => <Pill key={t}>{t.trim()}</Pill>)}</div>}
           {pet.story && <p>{pet.story}</p>}
           <div className="card sm">
-            <div className="kv"><span>Energy</span><b>{['', 'Calm', 'Moderate', 'Very active'][pet.energy]}</b></div>
-            <div className="kv"><span>Good with other pets</span><b>{pet.good_with_pets ? 'Yes' : 'No'}</b></div>
-            <div className="kv"><span>Good with young children</span><b>{pet.good_with_kids === false ? 'No' : 'Yes'}</b></div>
-            <div className="kv"><span>Care needs</span><b>{['', 'Basic', 'Steady', 'Extra'][pet.care_level || 2]}</b></div>
+            <div className="kv"><span>Energy</span><b>{ENERGY[pet.energy] || 'Unknown'}</b></div>
+            <div className="kv"><span>Good with other pets</span><b>{yesNo(pet.good_with_pets)}</b></div>
+            <div className="kv"><span>Good with young children</span><b>{yesNo(pet.good_with_kids)}</b></div>
+            <div className="kv"><span>Care needs</span><b>{CARE[pet.care_level] || 'Unknown'}</b></div>
           </div>
           {match && <div className="card sm"><div className="kv"><span>Your match</span><b>{match.score}%</b></div><Bar value={match.score} /></div>}
           {isUser && (

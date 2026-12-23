@@ -3,28 +3,29 @@ import { Link } from 'react-router-dom';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
 import { PIN_COLORS, audit, code, downloadCsv, fmtDate, initials } from '../../lib';
-import { Modal, Pill, statusKind } from '../../components/ui';
+import { Pill, Thumb, Toast, statusKind } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { GreetPet } from '../../components/Art';
 import { IncidentMap } from '../../components/MapView';
+import IncidentModal, { REPORT_SELECT } from '../../components/IncidentModal';
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
 
 export default function Overview() {
   const { profile } = useAuth();
-  const [d, setD] = useState({ reports: [], pets: [], apps: [], vols: [], rescuers: [], donations: [], audit: [] });
-  const [verify, setVerify] = useState(null);
+  const [d, setD] = useState({ reports: [], pets: [], apps: [], vols: [], donations: [], audit: [] });
+  const [open1, setOpen1] = useState(null);
+  const [toast, setToast] = useState('');
   const load = useCallback(async () => {
-    const [reports, pets, apps, vols, rescuers, donations, log] = await Promise.all([
-      supabase.from('stray_reports').select('*').order('created_at', { ascending: false }),
-      supabase.from('pets').select('id,species,status'),
-      supabase.from('adoption_applications').select('id,match_score,status,created_at,pets(name),profiles(full_name)').eq('status', 'Submitted').order('created_at', { ascending: false }),
-      supabase.from('volunteer_applications').select('id,created_at,answers,profiles(full_name)').eq('status', 'Submitted').order('created_at'),
-      supabase.from('profiles').select('id,full_name').eq('role', 'rescuer').eq('active', true),
+    const [reports, pets, apps, vols, donations, log] = await Promise.all([
+      supabase.from('stray_reports').select(REPORT_SELECT).is('archived_at', null).order('created_at', { ascending: false }),
+      supabase.from('pets').select('id,species,status').is('archived_at', null),
+      supabase.from('adoption_applications').select('id,match_score,status,created_at,pets(name),profiles(full_name)').eq('status', 'Submitted').is('archived_at', null).order('created_at', { ascending: false }),
+      supabase.from('volunteer_applications').select('id,created_at,answers,profiles(full_name)').eq('status', 'Submitted').is('archived_at', null).order('created_at'),
       supabase.from('donations').select('*').eq('status', 'Pending').order('created_at', { ascending: false }),
       supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(4),
     ]);
-    setD({ reports: reports.data || [], pets: pets.data || [], apps: apps.data || [], vols: vols.data || [], rescuers: rescuers.data || [], donations: donations.data || [], audit: log.data || [] });
+    setD({ reports: reports.data || [], pets: pets.data || [], apps: apps.data || [], vols: vols.data || [], donations: donations.data || [], audit: log.data || [] });
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -34,13 +35,7 @@ export default function Overview() {
   const dogs = inCare.filter((p) => p.species === 'Dog').length, cats = inCare.filter((p) => p.species === 'Cat').length;
   const first = (profile.full_name || '').split(' ')[0];
 
-  async function cancel(r) { await supabase.from('stray_reports').update({ status: 'Cancelled' }).eq('id', r.id); await audit(profile, `Cancelled stray report ${code(r.id)}`); load(); }
-  async function dispatch(r, rescuerId) {
-    const patch = rescuerId ? { status: 'Pending', rescuer_id: rescuerId } : { status: 'Dispatched', rescuer_id: null };
-    await supabase.from('stray_reports').update(patch).eq('id', r.id);
-    await audit(profile, rescuerId ? `Verified ${code(r.id)} and assigned a rescuer` : `Verified ${code(r.id)} and broadcast dispatch`);
-    setVerify(null); load();
-  }
+  const changed = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); load(); };
   async function markDonation(x, status) { await supabase.from('donations').update({ status }).eq('id', x.id); await audit(profile, `${status} donation of ₱${x.amount} from ${x.donor_name || 'anonymous'}`); load(); }
   const Stat = ({ icon, n, l, s }) => <div className="statcard"><span className="ic"><Icon name={icon} size={18} /></span><div className="n">{n}</div><div><div className="l">{l}</div><small>{s}</small></div></div>;
   const Pop = ({ label, n, max }) => <div className="stack" style={{ gap: 6 }}><div className="kv"><span>{label}</span><b>{n}</b></div><div className="bar"><i style={{ width: `${max ? Math.max(3, n / max * 100) : 0}%` }} /></div></div>;
@@ -63,17 +58,17 @@ export default function Overview() {
         <div className="stack" style={{ gap: 22 }}>
           <div className="card">
             <div className="row between"><div><h3>Rescue hotspot map</h3><p className="small">{open.length} open incidents · General Santos City</p></div><Link className="small" to="/admin/map"><b>Open full map ↗</b></Link></div>
-            <IncidentMap reports={open} height={340} />
+            <IncidentMap reports={open} onPick={setOpen1} height={340} />
             <div className="legend"><b style={{ fontSize: 10, letterSpacing: '.1em' }}>PIN KEY</b>{['Reported', 'Verified', 'Dispatched', 'Pending', 'Ongoing', 'Rescued'].map((s) => <span key={s}><i style={{ background: PIN_COLORS[s] }} />{s}</span>)}</div>
           </div>
           <div className="card">
             <div className="row between"><div><h3>Pending-work queue</h3><p className="small">Every pin has a text row here, so the list works without the map.</p></div><Link className="small" to="/admin/map"><b>View all {open.length} incidents ↗</b></Link></div>
             {open.slice(0, 6).map((r) => (
-              <div className="qrow" key={r.id}><span className="ic"><Icon name={r.animal_type === 'Cat' ? 'cat' : 'paw'} size={18} /></span>
+              <div className="qrow" key={r.id}><Thumb pet={{ photo_url: r.photo_url, species: r.animal_type }} size={44} />
                 <div className="grow"><b>{r.animal_type} · Brgy. {r.barangay}</b><p className="small">{code(r.id)} · Reported {fmtDate(r.created_at)}</p></div>
                 <Pill kind={r.condition === 'Injured' ? 'red' : r.condition === 'Distressed' ? 'warn' : 'gray'}>{r.condition}</Pill>
                 <Pill kind={statusKind(r.status)}>{r.status}</Pill>
-                {r.status === 'Reported' ? <div className="row" style={{ gap: 6 }}><button className="btn sm primary" onClick={() => setVerify(r)}>Verify</button><button className="btn sm danger" onClick={() => cancel(r)}>Reject</button></div> : <Link className="btn sm" to="/admin/map">View</Link>}
+                <button className="btn sm primary" onClick={() => setOpen1(r)}>{r.status === 'Reported' ? 'Review' : 'View'}</button>
               </div>))}
             {!open.length && <p>No open incidents.</p>}
           </div>
@@ -83,7 +78,7 @@ export default function Overview() {
             {!d.apps.length && <p>No applications waiting.</p>}
           </div>
           <div className="card">
-            <div className="row between"><div><h3>Volunteer application queue</h3><p className="small">Approving an application creates the rescuer login.</p></div><Link className="small" to="/admin/volunteers"><b>Open all volunteers ↗</b></Link></div>
+            <div className="row between"><div><h3>Volunteer application queue</h3><p className="small">Approving an application makes the person a field rescuer.</p></div><Link className="small" to="/admin/volunteers"><b>Open all volunteers ↗</b></Link></div>
             {d.vols.slice(0, 3).map((v) => <div className="qrow" key={v.id}><span className="avatar">{initials(v.profiles?.full_name)}</span><div className="grow"><b>{v.profiles?.full_name}</b><p className="small">Submitted {fmtDate(v.created_at)} · {v.answers?.roles}</p></div><Link className="btn sm" to="/admin/volunteers">Review</Link></div>)}
             {!d.vols.length && <p>No volunteer applications waiting.</p>}
           </div>
@@ -100,17 +95,8 @@ export default function Overview() {
         </div>
       </div>
 
-      {verify && (
-        <Modal onClose={() => setVerify(null)}>
-          <h2>Verify and dispatch {code(verify.id)}</h2>
-          {verify.photo_url && <img src={verify.photo_url} alt="" style={{ width: '100%', borderRadius: 16 }} />}
-          <p>{verify.animal_type} · {verify.condition} · {verify.barangay}. {verify.description}</p>
-          <button className="btn primary" onClick={() => dispatch(verify, null)}>Broadcast to all rescuers</button>
-          <hr /><p className="small">Or assign directly:</p>
-          {d.rescuers.map((x) => <button className="btn" key={x.id} onClick={() => dispatch(verify, x.id)}>Assign {x.full_name}</button>)}
-          {!d.rescuers.length && <p className="small">No approved rescuers yet. Approve a volunteer first.</p>}
-        </Modal>
-      )}
+      {open1 && <IncidentModal report={open1} onClose={() => setOpen1(null)} onChanged={changed} />}
+      <Toast text={toast} />
     </>
   );
 }

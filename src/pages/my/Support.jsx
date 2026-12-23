@@ -1,0 +1,24 @@
+import { useState } from 'react';
+import { fmtDate } from '../../lib';
+import { Err, Pill, statusKind } from '../../components/ui';
+import DonateModal from '../../components/DonateModal';
+import { useMine } from './data';
+
+const peso = (n) => `₱${Number(n).toLocaleString()}`;
+
+export default function Support() {
+  const { d, load, error } = useMine('donations');
+  const [open, setOpen] = useState(false);
+  const all = d?.donations || [];
+  const sum = (s) => all.filter((x) => x.status === s).reduce((t, x) => t + Number(x.amount), 0);
+  return (
+    <div className="page">
+      <div className="pagehead"><div><span className="eyebrow">A little extra love</span><h1>Shelter support</h1><p className="sub">Help pay for food and everyday care at A Heart for Paws Gensan.</p></div><button className="btn primary" onClick={() => setOpen(true)}>Record a donation</button></div>
+      <Err error={error} />
+      <div className="grid g3">{[[peso(sum('Verified')), 'Received by the shelter'], [peso(sum('Pending')), 'Waiting to be checked'], [all.length, 'Donations recorded']].map(([n, l]) => <div className="card sm" key={l} style={{ gap: 4 }}><div className="stat">{n}</div><p>{l}</p></div>)}</div>
+      <div className="card"><h3>How it works</h3><ol style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 8 }}><li>Send your gift to the shelter by GCash or bank transfer, or bring cash.</li><li>Record it here with the amount and how you sent it.</li><li>The shelter checks that it arrived, then marks it Verified.</li></ol><div className="notice"><b>No payment is taken on this site.</b> Ask the shelter for its GCash or bank details before you send anything.</div></div>
+      <div className="card scroll"><h3>Your donations</h3>{!d ? <p>Loading…</p> : all.length ? <table className="table"><thead><tr><th>Date</th><th>Amount</th><th>Method</th><th>Note</th><th>Status</th></tr></thead><tbody>{all.map((x) => <tr key={x.id}><td>{fmtDate(x.created_at)}</td><td>{peso(x.amount)}</td><td>{x.method}</td><td>{x.note || 'None'}</td><td><Pill kind={statusKind(x.status)}>{x.status}</Pill></td></tr>)}</tbody></table> : <p>You have not recorded a donation yet.</p>}</div>
+      {open && <DonateModal onClose={() => { setOpen(false); load(); }} />}
+    </div>
+  );
+}

@@ -31,4 +31,4 @@ export function AuthProvider({ children }) {
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
-export const homeFor = (role) => (role === 'admin' ? '/admin' : role === 'rescuer' ? '/rescuer' : '/dashboard');
+export const homeFor = (role) => (role === 'admin' ? '/admin' : '/dashboard');
