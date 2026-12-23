@@ -245,3 +245,4 @@ a.abcard,button.abcard{cursor:pointer;transition:.15s}a.abcard:hover,button.abca
 .ph{aspect-ratio:4/3;border-radius:16px}.petcard .ph{border-radius:0}
 .grid>*,.main2>*,.split>*{min-width:0}
 @media(max-width:560px){.grid.g2,.grid.g3,.grid.g4{grid-template-columns:minmax(0,1fr)}.qrow{flex-wrap:wrap}.qrow .grow{flex:1 1 180px}}
+.congrats{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 0}.congrats .row{justify-content:center;margin-top:6px}.congrats h2{font-size:clamp(24px,5vw,32px)}

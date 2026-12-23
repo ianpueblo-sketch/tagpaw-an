@@ -71,3 +71,13 @@ alter policy "adoptions own insert" on public.adoption_applications with check
   (user_id = auth.uid() and status = 'Submitted' and outcome is null and adopter_answer is null and meet_greet_done_at is null);
 alter policy "volunteer own insert" on public.volunteer_applications with check (user_id = auth.uid() and status = 'Submitted');
 alter policy "reports insert" on public.stray_reports with check (reporter_id = auth.uid() and status = 'Reported' and rescuer_id is null);
+
+-- 6) The congratulations pop-up for approved volunteers shows once per application
+alter table public.volunteer_applications add column if not exists congrats_seen_at timestamptz;
+create or replace function public.mark_congrats_seen(app uuid) returns void
+language sql security definer set search_path = public as $$
+  update volunteer_applications set congrats_seen_at = now()
+   where id = app and user_id = auth.uid() and status = 'Approved' and congrats_seen_at is null;
+$$;
+revoke execute on function public.mark_congrats_seen(uuid) from public, anon;
+grant execute on function public.mark_congrats_seen(uuid) to authenticated;
