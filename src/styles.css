@@ -247,3 +247,12 @@ a.abcard,button.abcard{cursor:pointer;transition:.15s}a.abcard:hover,button.abca
 @media(max-width:560px){.grid.g2,.grid.g3,.grid.g4{grid-template-columns:minmax(0,1fr)}.qrow{flex-wrap:wrap}.qrow .grow{flex:1 1 180px}}
 .congrats{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px;padding:8px 0}.congrats .row{justify-content:center;margin-top:6px}.congrats h2{font-size:clamp(24px,5vw,32px)}
 .congratsph{width:180px;height:180px;object-fit:cover;border-radius:50%;border:6px solid var(--soft)}
+
+/* ---------- manage pets: tabs, search, save always in view ---------- */
+.petsearch{flex:1 1 240px;max-width:360px;width:auto}
+.tabs{display:flex;border-bottom:1px solid var(--border);gap:4px}
+.tabs button{font:inherit;font-size:12.5px;font-weight:700;border:0;background:none;color:var(--muted);padding:10px 10px 12px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--blue);border-color:var(--teal)}
+.petbody{display:flex;flex-direction:column;gap:16px}
+.petform{scroll-margin-top:88px}
+.petfoot{position:sticky;bottom:0;z-index:2;background:#fff;border-top:1px solid var(--border);margin:0 -24px -24px;padding:14px 24px;border-radius:0 0 24px 24px;display:flex;flex-direction:column;gap:12px}
