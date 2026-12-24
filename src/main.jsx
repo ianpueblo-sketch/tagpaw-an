@@ -3,8 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { HashRouter } from 'react-router-dom';
 import App from './App';
 import { AuthProvider } from './auth';
+import { ViewProvider } from './i18n';
+import './pwa';
 import './styles.css';
 
 createRoot(document.getElementById('root')).render(
-  <React.StrictMode><HashRouter><AuthProvider><App /></AuthProvider></HashRouter></React.StrictMode>
+  <React.StrictMode><HashRouter><ViewProvider><AuthProvider><App /></AuthProvider></ViewProvider></HashRouter></React.StrictMode>
 );

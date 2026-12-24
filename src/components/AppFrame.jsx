@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { BigText } from '../i18n';
 import { useAuth } from '../auth';
 import { supabase } from '../supabase';
 import { initials } from '../lib';
@@ -86,6 +87,7 @@ export default function AppFrame() {
           ))}
           <div className="navgroup"><hr />
             <Link to="/" className="navitem"><Icon name="paw" size={16} /><span>{role === 'admin' ? 'Public site' : 'Find a pet'}</span><Icon name="up" size={12} /></Link>
+            <BigText />
           </div>
           {role !== 'admin' && <div className="helpbox"><Icon name="heart" size={18} /><b>We're here to help.</b><p>Questions about adopting or a report you shared? Reach out to the shelter.</p></div>}
         </aside>

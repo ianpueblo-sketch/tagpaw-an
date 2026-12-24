@@ -12,6 +12,13 @@ React + Vite on the front end, Supabase (Postgres, Auth, Storage) as the databas
 | Field Rescuer | `/rescuer` | See dispatches, claim one (first claim wins), update Pending / Ongoing / Rescued |
 | Administrator | `/admin` | Verify reports and dispatch, hotspot map with filters, manage pets, review adoption and volunteer applications, donations, users and settings, audit log, CSV export |
 
+## Install it like an app (PWA)
+On Android and desktop Chrome or Edge, the home page shows an **Install** card. On iPhone, open the site and use **Share > Add to Home Screen**.
+The build writes `sw.js` (from `sw.template.js`), which keeps the site's own files so it opens without a signal. Supabase data is never stored in that cache.
+
+## Language and text size
+The bar at the top switches between English, Filipino and Bisaya, and turns larger text on or off. Translations are in `src/words.js`; a line that is not listed there shows in English. The public pages and the report form are translated. The dashboards are in English.
+
 ## Set up Supabase
 1. Create a project at supabase.com.
 2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it. This creates the tables, row level security, the `photos` storage bucket and sample pets.

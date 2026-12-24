@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth, homeFor } from './auth';
 import { Shell } from './components/Layout';
 import Celebrations from './components/Celebrations';
@@ -37,7 +37,7 @@ function Guard({ roles, children }) {
   const { profile, session, loading } = useAuth();
   if (loading) return <div className="wrap" style={{ padding: 40 }}>Loading…</div>;
   if (!session) return <Navigate to="/signin" replace />;
-  if (!profile) return <div className="wrap" style={{ padding: 40 }}>Loading profile…</div>;
+  if (!profile) return <div className="wrap" style={{ padding: 40 }}>{navigator.onLine ? 'Loading profile…' : <div className="card"><h2>You are offline</h2><p>Your dashboard opens again when you are online. You can still write a stray report now.</p><Link className="btn primary" to="/report">Report a stray</Link></div>}</div>;
   if (!profile.active) return <div className="wrap" style={{ padding: 40 }}><div className="err">This account is deactivated. Contact the shelter.</div></div>;
   if (roles && !roles.includes(profile.role)) return <Navigate to={homeFor(profile.role)} replace />;
   return children;

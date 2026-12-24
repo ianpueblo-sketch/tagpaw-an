@@ -61,7 +61,7 @@ export default function Overview() {
           <div className="card">
             <div className="row between"><div><h3>Rescue hotspot map</h3><p className="small">{open.length} open incidents · General Santos City</p></div><Link className="small" to="/admin/map"><b>Open full map ↗</b></Link></div>
             <IncidentMap reports={open} onPick={setOpen1} height={340} />
-            <div className="legend"><b style={{ fontSize: 10, letterSpacing: '.1em' }}>PIN KEY</b>{['Reported', 'Verified', 'Dispatched', 'Pending', 'Ongoing', 'Rescued'].map((s) => <span key={s}><i style={{ background: PIN_COLORS[s] }} />{s}</span>)}</div>
+            <div className="legend"><b style={{ fontSize: 'calc(12.5px*var(--fs))', letterSpacing: '.1em' }}>PIN KEY</b>{['Reported', 'Verified', 'Dispatched', 'Pending', 'Ongoing', 'Rescued'].map((s) => <span key={s}><i style={{ background: PIN_COLORS[s] }} />{s}</span>)}</div>
           </div>
           <div className="card">
             <div className="row between"><div><h3>Pending-work queue</h3><p className="small">Every pin has a text row here, so the list works without the map.</p></div><Link className="small" to="/admin/map"><b>View all {open.length} incidents ↗</b></Link></div>

@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { supabase } from '../supabase';
@@ -8,12 +9,13 @@ import { HeroArt } from '../components/Art';
 import logoUrl from '../assets/logo.webp';
 
 function AuthArt() {
+  const tr = useT();
   return (
     <div className="authart">
-      <span className="chip2"><Icon name="heart" size={14} /> A little love. A whole new life.</span>
+      <span className="chip2"><Icon name="heart" size={14} /> {tr('A little love. A whole new life.')}</span>
       <HeroArt />
-      <div><h2>A new best friend.<br />A fresh beginning.</h2><p className="authtext">Find a companion, lend a hand, and be part of a community that puts paws first.</p>
-        <p className="authtext" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 18, fontSize: 12 }}><Icon name="pin" size={14} /> Rooted in General Santos. United by care.</p></div>
+      <div><h2>{tr('A new best friend.')}<br />{tr('A fresh beginning.')}</h2><p className="authtext">{tr('Find a companion, lend a hand, and be part of a community that puts paws first.')}</p>
+        <p className="authtext" style={{ display: 'flex', gap: 8, alignItems: 'center', marginTop: 18, fontSize: 'calc(14px*var(--fs))' }}><Icon name="pin" size={14} /> {tr('Rooted in General Santos. United by care.')}</p></div>
     </div>
   );
 }
@@ -25,6 +27,7 @@ function Field2({ label, icon, ...p }) {
 export function SignIn() {
   const { signIn } = useAuth();
   const nav = useNavigate();
+  const tr = useT();
   const [f, setF] = useState({ email: '', password: '' });
   const [error, setError] = useState(null);
   async function submit(e) {
@@ -39,15 +42,15 @@ export function SignIn() {
       <AuthArt />
       <form className="authform" onSubmit={submit}>
         <img className="authlogo" src={logoUrl} alt="TagPaw-an" />
-        <span className="eyebrow">Good to see you again</span>
-        <h1>Welcome to TagPaw-an</h1>
-        <p>Sign in to track your adoption applications or stray reports. Rescuers and administrators sign in here too.</p>
-        <Field2 label="Email address" icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <Field2 label="Password" type="password" required placeholder="Enter your password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <span className="eyebrow">{tr('Good to see you again')}</span>
+        <h1>{tr('Welcome to TagPaw-an')}</h1>
+        <p>{tr('Sign in to track your adoption applications or stray reports. Rescuers and administrators sign in here too.')}</p>
+        <Field2 label={tr('Email address')} icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        <Field2 label={tr('Password')} type="password" required placeholder={tr('Enter your password')} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         <Err error={error} />
-        <button className="btn primary block">Sign in to portal <Icon name="arrow" size={16} /></button>
-        <p style={{ textAlign: 'center' }}>New to our community? <Link to="/signup"><b>Create an account</b></Link></p>
-        <p style={{ textAlign: 'center' }}><Link to="/">← Back to pets</Link></p>
+        <button className="btn primary block">{tr('Sign in to portal')} <Icon name="arrow" size={16} /></button>
+        <p style={{ textAlign: 'center' }}>{tr('New to our community?')} <Link to="/signup"><b>{tr('Create an account')}</b></Link></p>
+        <p style={{ textAlign: 'center' }}><Link to="/">← {tr('Back to pets')}</Link></p>
       </form>
     </div>
   );
@@ -56,6 +59,7 @@ export function SignIn() {
 export function SignUp() {
   const { signUp } = useAuth();
   const nav = useNavigate();
+  const tr = useT();
   const [f, setF] = useState({ name: '', email: '', password: '' });
   const [error, setError] = useState(null);
   const [info, setInfo] = useState(null);
@@ -63,21 +67,21 @@ export function SignUp() {
     e.preventDefault(); setError(null);
     const { data, error } = await signUp(f.email, f.password, f.name);
     if (error) return setError(error);
-    if (data.session) nav('/dashboard'); else setInfo('Check your email to confirm your account, then sign in.');
+    if (data.session) nav('/dashboard'); else setInfo(tr('Check your email to confirm your account, then sign in.'));
   }
   return (
     <div className="authpage">
       <AuthArt />
       <form className="authform" onSubmit={submit}>
-        <span className="eyebrow">Join TagPaw-an</span>
-        <h1>Create your account</h1>
-        <p>Report strays, save pets and apply to adopt.</p>
-        <Field2 label="Full name" required placeholder="Alex Reyes" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
-        <Field2 label="Email address" icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <Field2 label="Password (6+ characters)" type="password" minLength={6} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
+        <span className="eyebrow">{tr('Join TagPaw-an')}</span>
+        <h1>{tr('Create your account')}</h1>
+        <p>{tr('Report strays, save pets and apply to adopt.')}</p>
+        <Field2 label={tr('Full name')} required placeholder="Alex Reyes" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />
+        <Field2 label={tr('Email address')} icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
+        <Field2 label={tr('Password (6+ characters)')} type="password" minLength={6} required value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
         <Err error={error} />{info && <div className="notice">{info}</div>}
-        <button className="btn primary block">Create account <Icon name="arrow" size={16} /></button>
-        <p style={{ textAlign: 'center' }}>Already have one? <Link to="/signin"><b>Sign in</b></Link></p>
+        <button className="btn primary block">{tr('Create account')} <Icon name="arrow" size={16} /></button>
+        <p style={{ textAlign: 'center' }}>{tr('Already have one?')} <Link to="/signin"><b>{tr('Sign in')}</b></Link></p>
       </form>
     </div>
   );
