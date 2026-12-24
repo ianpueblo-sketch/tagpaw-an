@@ -185,3 +185,18 @@ export const labelFor = (labels, k) => labels[k] || cap(k.replace(/([A-Z])/g, ' 
 // ---------- where an adoption application stands ----------
 export const appStage = (a) => (a.outcome ? a.outcome : a.status !== 'Approved' ? a.status : a.meet_greet_done_at ? 'Waiting for confirmation' : a.meet_greet_at ? 'Meet and greet set' : 'Approved');
 export const fmtDay = (d) => (d ? new Date(d).toLocaleDateString('en-PH', { dateStyle: 'medium' }) : '');
+
+// Things in an application the shelter must not miss. 'strict' ones are the paper's exclusion rules:
+// pets not allowed at home, or an allergy at home. The administrator still makes the decision.
+export function applicationFlags(a = {}, pet = {}) {
+  const f = [], add = (strict, text) => f.push({ strict, text });
+  const name = pet?.name || 'This pet';
+  if (a.petsAllowed === 'No') add(true, 'Pets are not allowed at home');
+  if (a.petsAllowed === 'Not sure') add(false, 'Not sure if pets are allowed at home');
+  if (a.allergies === 'Yes') add(true, 'Someone at home is allergic to animals');
+  if (a.allergies === 'Not sure') add(false, 'Not sure if someone at home is allergic');
+  if (a.householdAgrees === 'Not yet') add(false, 'Not everyone at home agrees yet');
+  if (a.otherPets && a.otherPets !== 'None' && pet?.good_with_pets === false) add(false, `Has other pets, and ${name} is not good with other pets`);
+  if (Number(a.children) > 0 && pet?.good_with_kids === false) add(false, `Has children, and ${name} is not good with young children`);
+  return f.sort((x, y) => y.strict - x.strict);
+}

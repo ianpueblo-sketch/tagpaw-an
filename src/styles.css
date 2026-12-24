@@ -256,3 +256,8 @@ a.abcard,button.abcard{cursor:pointer;transition:.15s}a.abcard:hover,button.abca
 .petbody{display:flex;flex-direction:column;gap:16px}
 .petform{scroll-margin-top:88px}
 .petfoot{position:sticky;bottom:0;z-index:2;background:#fff;border-top:1px solid var(--border);margin:0 -24px -24px;padding:14px 24px;border-radius:0 0 24px 24px;display:flex;flex-direction:column;gap:12px}
+
+/* ---------- application warnings ---------- */
+.flags{background:#fff6e5;border:1px solid #f0cf94;border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;color:#7a4d00;font-size:13px}
+.flags.strict{background:#fdeeee;border-color:#eeb4b4;color:#9c1f1f}.flags ul{margin:0;padding-left:20px;display:grid;gap:4px}.flags li.strict{font-weight:700}.flags p{color:inherit}
+.flagcount{display:inline-block;margin-top:5px;font-size:11px;font-weight:700;color:#7a4d00;background:#fff1dc;border-radius:999px;padding:3px 10px}.flagcount.strict{color:#9c1f1f;background:#fde6e6}
