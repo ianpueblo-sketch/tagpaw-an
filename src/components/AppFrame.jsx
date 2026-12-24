@@ -15,7 +15,7 @@ function useAdminCounts(enabled, path) {
     const load = () => Promise.all([
 
       n(supabase.from('stray_reports').select('id', { count: 'exact', head: true }).is('archived_at', null).in('status', ['Reported', 'Dispatched', 'Pending', 'Ongoing'])),
-      n(supabase.from('adoption_applications').select('id', { count: 'exact', head: true }).eq('status', 'Submitted').is('archived_at', null)),
+      n(supabase.from('adoption_applications').select('id', { count: 'exact', head: true }).eq('status', 'Submitted').is('outcome', null).is('archived_at', null)),
       n(supabase.from('volunteer_applications').select('id', { count: 'exact', head: true }).eq('status', 'Submitted').is('archived_at', null)),
       n(supabase.from('donations').select('id', { count: 'exact', head: true }).eq('status', 'Pending')),
     ]).then(([map, adopt, vol, don]) => setC({ map, adopt, vol, don }));

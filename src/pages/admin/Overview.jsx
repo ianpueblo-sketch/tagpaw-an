@@ -20,7 +20,7 @@ export default function Overview() {
     const [reports, pets, apps, vols, donations, log, checks] = await Promise.all([
       supabase.from('stray_reports').select(REPORT_SELECT).is('archived_at', null).order('created_at', { ascending: false }),
       supabase.from('pets').select('id,species,status').is('archived_at', null),
-      supabase.from('adoption_applications').select('id,match_score,status,created_at,pets(name),profiles(full_name)').eq('status', 'Submitted').is('archived_at', null).order('created_at', { ascending: false }),
+      supabase.from('adoption_applications').select('id,match_score,status,created_at,pets(name),profiles(full_name)').eq('status', 'Submitted').is('outcome', null).is('archived_at', null).order('created_at', { ascending: false }),
       supabase.from('volunteer_applications').select('id,created_at,answers,profiles(full_name)').eq('status', 'Submitted').is('archived_at', null).order('created_at'),
       supabase.from('donations').select('*').eq('status', 'Pending').order('created_at', { ascending: false }),
       supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(4),

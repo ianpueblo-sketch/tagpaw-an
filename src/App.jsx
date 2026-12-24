@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth, homeFor } from './auth';
 import { Shell } from './components/Layout';
 import Celebrations from './components/Celebrations';
+import ReportSender from './components/ReportSender';
+import Report from './pages/Report';
+import Track from './pages/Track';
 import DispatchAlert from './components/DispatchAlert';
 import AppFrame from './components/AppFrame';
 import Home from './pages/Home';
@@ -45,6 +48,7 @@ export default function App() {
     <>
     <Celebrations />
     <DispatchAlert />
+    <ReportSender />
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Home />} />
@@ -52,6 +56,9 @@ export default function App() {
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/volunteer" element={<Volunteer />} />
+        <Route path="/report" element={<Report />} />
+        <Route path="/track" element={<Track />} />
+        <Route path="/track/:code" element={<Track />} />
         <Route path="/pets/:id" element={<PetProfile />} />
         <Route path="/quiz" element={<Guard roles={['user', 'rescuer']}><Quiz /></Guard>} />
         <Route path="/results" element={<Guard roles={['user', 'rescuer']}><Results /></Guard>} />

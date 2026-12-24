@@ -267,3 +267,11 @@ a.abcard,button.abcard{cursor:pointer;transition:.15s}a.abcard:hover,button.abca
 .alertbar .grow{flex:1;min-width:0}
 @media(max-width:560px){.alertbar{flex-wrap:wrap}.alertbar .grow{flex-basis:calc(100% - 60px)}}
 .few>.card{max-width:420px;width:100%}
+
+/* ---------- tracking codes and saved reports ---------- */
+.codebox{background:var(--tint);border-radius:18px;padding:16px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}.codebox span{font-size:13px}.codebox b{font-size:24px;letter-spacing:.12em;color:var(--blue)}
+.codein{font-size:18px;letter-spacing:.12em;text-transform:uppercase}.codein::placeholder{letter-spacing:0;text-transform:none;font-size:14px}
+.shot{width:100%;max-height:220px;object-fit:cover;border-radius:16px}
+.linkbtn.red{color:#b42525}
+.alertbar.ok{border-left-color:#2e9e5c}
+.waitbar{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px);z-index:57;background:#fff6e5;border:1px solid #f0cf94;color:#7a4d00;border-radius:16px;padding:11px 16px;font-size:13px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 26px rgba(15,46,77,.16)}

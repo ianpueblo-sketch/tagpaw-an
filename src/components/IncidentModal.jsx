@@ -5,7 +5,7 @@ import { audit, code, fmtDate } from '../lib';
 import { Answers, Err, Field, Modal, Pill, statusKind } from './ui';
 import { IncidentMap } from './MapView';
 
-export const REPORT_SELECT = '*, reporter:profiles!stray_reports_reporter_id_fkey(full_name), rescuer:profiles!stray_reports_rescuer_id_fkey(full_name)';
+export const REPORT_SELECT = '*, contact:report_contacts(name,phone), reporter:profiles!stray_reports_reporter_id_fkey(full_name), rescuer:profiles!stray_reports_rescuer_id_fkey(full_name)';
 
 // Everything the admin needs to review one stray report: photo, details, map and dispatch.
 export default function IncidentModal({ report: r, onClose, onChanged }) {
@@ -33,7 +33,7 @@ export default function IncidentModal({ report: r, onClose, onChanged }) {
         {r.photo_url ? <a href={r.photo_url} target="_blank" rel="noreferrer" title="Open the full photo"><img className="reportph" src={r.photo_url} alt={`Reported ${r.animal_type.toLowerCase()}`} /></a> : <div className="reportph none">No photo was sent with this report.</div>}
         {r.lat != null ? <IncidentMap reports={[r]} height={260} /> : <div className="reportph none">No map pin was sent with this report.</div>}
       </div>
-      <Answers rows={[['Condition', r.condition], ['Address or landmark', r.address || 'Not given'], ['Reported by', r.reporter?.full_name || 'Unknown'], ['Reported on', fmtDate(r.created_at)], ['Field rescuer', r.rescuer?.full_name || 'Not assigned yet'], ['Last update', fmtDate(r.updated_at)]]} />
+      <Answers rows={[['Condition', r.condition], ['Address or landmark', r.address || 'Not given'], ['Reported by', r.reporter?.full_name || (r.contact ? `${r.contact.name} (guest)` : 'Unknown')], ...(r.contact ? [['Mobile number', r.contact.phone]] : []), ['Tracking code', r.tracking_code || 'None'], ['Reported on', fmtDate(r.created_at)], ['Field rescuer', r.rescuer?.full_name || 'Not assigned yet'], ['Last update', fmtDate(r.updated_at)]]} />
       <div className="card tint sm" style={{ gap: 4 }}><b>What the reporter saw</b><p>{r.description || 'No description was given.'}</p></div>
       {canDispatch && (
         <div className="card sm">

@@ -3,7 +3,7 @@ import Icon from './Icon';
 
 export const Pill = ({ children, kind }) => <span className={`pill ${kind || ''}`}>{children}</span>;
 
-export const statusKind = (s) => ({ 'Ready for Adoption': 'green', Approved: 'green', Rescued: 'green', Ongoing: 'green', Verified: 'green', 'In Rehabilitation': 'warn', Reported: 'warn', Submitted: 'warn', Pending: 'warn', 'Not Yet Ready': 'red', Rejected: 'red', Cancelled: 'gray', Adopted: 'blue', Dispatched: 'blue', 'Meet and greet set': 'blue', 'Waiting for confirmation': 'warn', 'Did not proceed': 'gray' }[s] || 'blue');
+export const statusKind = (s) => ({ 'Ready for Adoption': 'green', Approved: 'green', Rescued: 'green', Ongoing: 'green', Verified: 'green', 'In Rehabilitation': 'warn', Reported: 'warn', Submitted: 'warn', Pending: 'warn', 'Not Yet Ready': 'red', Rejected: 'red', Cancelled: 'gray', Adopted: 'blue', Dispatched: 'blue', 'Meet and greet set': 'blue', 'Waiting for confirmation': 'warn', 'Did not proceed': 'gray', Withdrawn: 'gray' }[s] || 'blue');
 
 export function Modal({ onClose, children, wide }) {
   useEffect(() => { const k = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);

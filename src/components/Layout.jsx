@@ -16,6 +16,7 @@ export function Nav() {
           <NavLink className="l" to="/" end>Find a pet</NavLink>
           <NavLink className="l" to="/about">About us</NavLink>
           <NavLink className="l" to="/volunteer">Be a volunteer</NavLink>
+          <NavLink className="l" to="/track">Track a report</NavLink>
           {profile
             ? <Link className="btn dark" to={homeFor(profile.role)}>My dashboard <Icon name="up" size={14} /></Link>
             : <Link className="btn dark" to="/signin">Sign In <Icon name="up" size={14} /></Link>}

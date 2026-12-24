@@ -11,7 +11,7 @@ export default function Rescuer() {
   const [sel, setSel] = useState(null);
   const [toast, setToast] = useState('');
   const load = useCallback(async () => {
-    const { data } = await supabase.from('stray_reports').select('*').is('archived_at', null).in('status', ['Dispatched', 'Pending', 'Ongoing', 'Rescued']).order('created_at', { ascending: false });
+    const { data } = await supabase.from('stray_reports').select('*, contact:report_contacts(name,phone)').is('archived_at', null).in('status', ['Dispatched', 'Pending', 'Ongoing', 'Rescued']).order('created_at', { ascending: false });
     setRows(data || []);
   }, []);
   useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
@@ -50,6 +50,7 @@ export default function Rescuer() {
           <div className="kv"><span>Barangay</span><b>{r.barangay}</b></div>
           <div className="kv"><span>Address</span><b>{r.address || '—'}</b></div>
           <div className="kv"><span>Reported</span><b>{fmtDate(r.created_at)}</b></div>
+          {r.contact && <div className="kv"><span>Reporter</span><b>{r.contact.name} · <a href={`tel:${r.contact.phone}`}>{r.contact.phone}</a></b></div>}
           {r.description && <p>{r.description}</p>}
           <IncidentMap reports={[r]} height={240} />
           {r.lat != null && <a className="btn" target="_blank" rel="noreferrer" href={`https://www.google.com/maps/dir/?api=1&destination=${r.lat},${r.lng}`}>Open route in Maps</a>}

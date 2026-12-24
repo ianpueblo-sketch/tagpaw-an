@@ -217,3 +217,8 @@ export function applicationFlags(a = {}, pet = {}) {
   if (Number(a.children) > 0 && pet?.good_with_kids === false) add(false, `Has children, and ${name} is not good with young children`);
   return f.sort((x, y) => y.strict - x.strict);
 }
+
+// ---------- what a stray report's status means ----------
+export const REPORT_STEPS = ['Reported', 'Dispatched', 'Rescuer on the case', 'Rescued'];
+export const REPORT_AT = { Reported: 1, Verified: 1, Dispatched: 2, Pending: 3, Ongoing: 3, Rescued: 5 };
+export const REPORT_MEANS = { Reported: 'The shelter has not reviewed this yet.', Verified: 'The shelter checked your report and is planning a rescue.', Dispatched: 'The shelter sent this to its rescuers. One of them will take it.', Pending: 'A rescuer has this case and will head out soon.', Ongoing: 'A rescuer is working on this now.', Rescued: 'The animal is safe and in the care of the shelter. Thank you.', Cancelled: 'The shelter closed this report without a rescue.' };

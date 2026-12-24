@@ -5,7 +5,7 @@ import { useAuth } from '../../auth';
 import { APPLY_LABELS, CRITERIA, appStage, applicationFlags, audit, cap, downloadCsv, fmtDate, fmtDay, initials, labelFor } from '../../lib';
 import { Answers, Bar, Chips, Err, Field, Modal, Pill, Thumb, Toast, statusKind } from '../../components/ui';
 
-const TABS = { Submitted: (r) => r.status === 'Submitted', Approved: (r) => r.status === 'Approved' && !r.outcome, Adopted: (r) => r.outcome === 'Adopted', 'Did not proceed': (r) => r.outcome === 'Did not proceed', Rejected: (r) => r.status === 'Rejected' };
+const TABS = { Submitted: (r) => r.status === 'Submitted' && !r.outcome, Approved: (r) => r.status === 'Approved' && !r.outcome, Adopted: (r) => r.outcome === 'Adopted', 'Did not proceed': (r) => r.outcome === 'Did not proceed', Withdrawn: (r) => r.outcome === 'Withdrawn', Rejected: (r) => r.status === 'Rejected' };
 // a saved time shown in the admin's own time zone, in the form a date field needs
 const local = (d) => { if (!d) return ''; const t = new Date(d); return new Date(t - t.getTimezoneOffset() * 6e4).toISOString().slice(0, 16); };
 
@@ -86,7 +86,7 @@ export default function AdoptionReview() {
 
             {open(cur) && flags.length > 0 && <div className={`flags ${strict.length ? 'strict' : ''}`} role="note"><b>⚠ Check before you decide</b><ul>{flags.map((x) => <li key={x.text} className={x.strict ? 'strict' : ''}>{x.text}</li>)}</ul>{strict.length > 0 && <p className="small">The shelter's rules do not allow an adoption in this case. Talk to the applicant first if you think the answer is wrong.</p>}</div>}
 
-            {cur.status === 'Submitted' && <>
+            {cur.status === 'Submitted' && !cur.outcome && <>
               <Field label="Notes (the applicant can read these)"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
               <Field label="Home visit date"><input type="date" value={visit} onChange={(e) => setVisit(e.target.value)} /></Field>
               <Err error={error} />
@@ -111,7 +111,7 @@ export default function AdoptionReview() {
             </>}
 
             {(cur.outcome || cur.status === 'Rejected') && <>
-              <Answers rows={[['Reviewed', fmtDate(cur.reviewed_at)], ...(cur.outcome ? [['Meet and greet', cur.meet_greet_done_at ? fmtDay(cur.meet_greet_done_at) : 'Not recorded'], [cur.outcome, fmtDate(cur.outcome_at)]] : []), ['Notes', cur.admin_notes || 'None']]} />
+              <Answers rows={[['Reviewed', cur.reviewed_at ? fmtDate(cur.reviewed_at) : 'Not reviewed'], ...(cur.outcome ? [['Meet and greet', cur.meet_greet_done_at ? fmtDay(cur.meet_greet_done_at) : 'Not recorded'], [cur.outcome, fmtDate(cur.outcome_at)]] : []), ...(cur.outcome === 'Withdrawn' ? [['Reason given', cur.withdraw_reason || 'None']] : []), ['Notes', cur.admin_notes || 'None']]} />
               {cur.outcome === 'Adopted' && <div className="card tint sm"><b>Follow-up check</b>
                 {cur.follow_up_done_at ? <><p>Done on {fmtDate(cur.follow_up_done_at)}.</p>{cur.follow_up_note && <p>{cur.follow_up_note}</p>}</> : <>
                   <p className="small">See how {pet} is doing in the new home. The Overview page reminds you on this date.</p>
