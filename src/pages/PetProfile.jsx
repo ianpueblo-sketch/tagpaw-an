@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
-import { CARE, ENERGY, getWeights, scorePet, yesNo } from '../lib';
+import { CARE, ENERGY, getWeights, matchPet, yesNo } from '../lib';
 import { Bar, PetPhoto, Pill, statusKind } from '../components/ui';
 
 export default function PetProfile() {
@@ -21,7 +21,7 @@ export default function PetProfile() {
         const { data: s } = await supabase.from('saved_pets').select('pet_id').eq('user_id', profile.id).eq('pet_id', id);
         setSaved(!!s?.length);
         const { data: t } = await supabase.from('compatibility_tests').select('answers').eq('user_id', profile.id).order('created_at', { ascending: false }).limit(1);
-        if (t?.length) setMatch(scorePet(t[0].answers, data, await getWeights()));
+        if (t?.length) setMatch(matchPet(t[0].answers, data, await getWeights()));
       }
     })();
   }, [id, profile]);
@@ -53,7 +53,8 @@ export default function PetProfile() {
             <div className="kv"><span>Good with young children</span><b>{yesNo(pet.good_with_kids)}</b></div>
             <div className="kv"><span>Care needs</span><b>{CARE[pet.care_level] || 'Unknown'}</b></div>
           </div>
-          {match && <div className="card sm"><div className="kv"><span>Your match</span><b>{match.score}%</b></div><Bar value={match.score} /></div>}
+          {match?.excluded && <div className="flags strict"><b>⚠ Not a safe match for your home</b><p>{match.excluded}. You can change this in the <Link to="/quiz?edit=1"><b>compatibility test</b></Link>.</p></div>}
+          {match && !match.excluded && <div className="card sm"><div className="kv"><span>Your match</span><b>{match.score}%</b></div><Bar value={match.score} /></div>}
           {isUser && (
             <div className="row">
               {adoptable && <button className="btn primary" onClick={() => needLogin(() => nav(`/apply/${pet.id}`))}>Apply to adopt →</button>}

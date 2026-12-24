@@ -42,7 +42,8 @@ export function downloadCsv(name, rows) {
 // ---------- adoption matching ----------
 export const DEFAULT_WEIGHTS = { activity: 20, living: 15, experience: 15, kids: 15, pets: 15, time: 10, care: 10 };
 
-// Seven matching criteria from the paper (Table 3.2), plus the species choice that filters the list first.
+const SAFETY = 'This is a safety rule and not part of the match score. Pets that would not be safe in your home are left out of your matches.';
+// Seven matching criteria from the paper (Table 3.2), the species choice that filters the list, and two safety rules.
 export const QUIZ = [
   { key: 'species', short: 'Looking for', label: 'What would you like to adopt?', hint: 'Choose the kind of companion you have in mind; you can pick either',
     why: 'This only filters the list. It is not part of the match score.',
@@ -61,7 +62,23 @@ export const QUIZ = [
     options: [['high', 'Less than 4 hours', 'Someone is usually home'], ['mid', '4 to 8 hours', 'A normal work or school day'], ['low', 'More than 8 hours', 'The pet would spend long days alone']] },
   { key: 'care', short: 'Care budget', label: 'What can you set aside for food, grooming and vet care?', hint: 'Roughly per month; vaccines and check-ups are part of caring for a pet',
     options: [['1', 'Basic care', 'Up to about PHP 1,500 a month'], ['2', 'Steady care', 'About PHP 1,500 to 3,500 a month'], ['3', 'Extra care', 'More than PHP 3,500, for grooming or medical needs']] },
+  { key: 'homePets', short: 'Pets allowed', label: 'Are pets allowed where you live?', hint: 'Check with your landlord, condo or subdivision if you are not the owner', why: SAFETY,
+    options: [['yes', 'Yes', 'The home is mine, or the owner allows pets'], ['unsure', 'Not sure yet', 'I still need to ask'], ['no', 'No', 'Pets are not allowed in this home']] },
+  { key: 'allergy', short: 'Allergies', label: 'Is anyone at home allergic to dogs or cats?', hint: 'Think of everyone who lives with you', why: SAFETY,
+    options: [['none', 'No allergies', 'Nobody that we know of'], ['Dog', 'Allergic to dogs', 'Dogs will not be shown'], ['Cat', 'Allergic to cats', 'Cats will not be shown'], ['both', 'Allergic to both', 'Dogs and cats will not be shown']] },
 ];
+
+// The rules that come before any score (FR-10). Returns the reason a pet cannot be matched, or null.
+export function exclusion(answers = {}, pet = {}) {
+  if (answers.homePets === 'no') return 'Pets are not allowed where you live';
+  if (answers.allergy === 'both' || (answers.allergy && answers.allergy === pet.species)) return `Someone at home is allergic to ${pet.species === 'Cat' ? 'cats' : 'dogs'}`;
+  return null;
+}
+// Rules first, then the score. An excluded pet has a reason and no score.
+export function matchPet(answers, pet, weights) {
+  const reason = exclusion(answers, pet);
+  return reason ? { excluded: reason, score: null, breakdown: null } : { excluded: null, ...scorePet(answers, pet, weights) };
+}
 
 // Each part returns 0..1. Weights come from the settings table and are normalised.
 // A detail the shelter marked Unknown (null) counts as half, so it neither helps nor hides the pet.

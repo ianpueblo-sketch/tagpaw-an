@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
-import { APPLY_LABELS, CRITERIA, appStage, applicationFlags, audit, cap, fmtDate, fmtDay, initials, labelFor } from '../../lib';
+import { APPLY_LABELS, CRITERIA, appStage, applicationFlags, audit, cap, downloadCsv, fmtDate, fmtDay, initials, labelFor } from '../../lib';
 import { Answers, Bar, Chips, Err, Field, Modal, Pill, Thumb, Toast, statusKind } from '../../components/ui';
 
 const TABS = { Submitted: (r) => r.status === 'Submitted', Approved: (r) => r.status === 'Approved' && !r.outcome, Adopted: (r) => r.outcome === 'Adopted', 'Did not proceed': (r) => r.outcome === 'Did not proceed', Rejected: (r) => r.status === 'Rejected' };
@@ -20,6 +21,8 @@ export default function AdoptionReview() {
   const [notes, setNotes] = useState('');
   const [visit, setVisit] = useState('');
   const [meet, setMeet] = useState('');
+  const [check, setCheck] = useState('');
+  const [checkNote, setCheckNote] = useState('');
   const [ask, setAsk] = useState(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -29,12 +32,18 @@ export default function AdoptionReview() {
     if (error) setError(error); setRows(data || []);
   }, []);
   useEffect(() => { load(); }, [load]);
+  const [params, setParams] = useSearchParams();
+  useEffect(() => { // opened from a reminder on the Overview page
+    const r = rows.find((x) => x.id === params.get('open'));
+    if (r) { setTab(Object.keys(TABS).find((t) => TABS[t](r))); setSel(r.id); setParams({}, { replace: true }); }
+  }, [rows]); // eslint-disable-line
   const shown = rows.filter(TABS[tab]);
   const cur = rows.find((r) => r.id === sel);
-  useEffect(() => { setNotes(cur?.admin_notes || ''); setVisit(cur?.home_visit_date || ''); setMeet(local(cur?.meet_greet_at)); setError(null); }, [sel]); // eslint-disable-line
+  useEffect(() => { setNotes(cur?.admin_notes || ''); setVisit(cur?.home_visit_date || ''); setMeet(local(cur?.meet_greet_at)); setCheck(cur?.follow_up_at || ''); setCheckNote(cur?.follow_up_note || ''); setError(null); }, [sel]); // eslint-disable-line
   const who = cap(cur?.profiles?.full_name), pet = cur?.pets?.name;
   const flags = cur ? applicationFlags(cur.answers, cur.pets) : [];
   const strict = flags.filter((x) => x.strict);
+  const waiting = !!cur?.follow_up_at && !cur.follow_up_done_at; // a reminder is still open
   const rival = cur && !cur.outcome && rows.find((r) => r.id !== cur.id && r.pets?.id === cur.pets?.id && TABS.Approved(r));
 
   async function run(work, note, { close, go } = {}) {
@@ -58,10 +67,14 @@ export default function AdoptionReview() {
     stop: { title: `${who} will not adopt ${pet}?`, text: `This closes the application. ${pet} stays available for other families.`, yes: 'Close application', danger: true, act: () => run(() => supabase.rpc('complete_adoption', { app: cur.id, proceed: false }), `Adoption did not proceed: ${who} for ${pet}`, { go: 'Did not proceed' }) },
   };
   const q = ask && asks[ask];
+  // only what the shelter needs for its records: no phone, address or other private answers
+  const day = (v) => (v ? new Date(v).toLocaleDateString('en-CA') : '');
+  const exportCsv = () => { downloadCsv('adoptions.csv', rows.map((r) => ({ applicant: cap(r.profiles?.full_name), pet: r.pets?.name, species: r.pets?.species, status: appStage(r), match_score: r.match_score ?? '', sent: day(r.created_at), reviewed: day(r.reviewed_at), home_visit: r.home_visit_date || '', meet_and_greet: day(r.meet_greet_done_at), closed: day(r.outcome_at), follow_up_due: r.follow_up_at || '', follow_up_done: day(r.follow_up_done_at) }))); audit(profile, 'Exported adoption records'); };
 
   return (
     <>
-      <div><span className="eyebrow">Review pet adoption application</span><h1>Adoption review</h1><p>Approve the applicant, hold the meet and greet, then confirm if the adoption goes ahead.</p></div>
+      <div className="pagehead"><div><span className="eyebrow">Review pet adoption application</span><h1>Adoption review</h1><p>Approve the applicant, hold the meet and greet, then confirm if the adoption goes ahead.</p></div>
+        <button className="btn" disabled={!rows.length} onClick={exportCsv}>Export CSV</button></div>
       <Chips items={Object.keys(TABS).map((s) => [s, `${s} ${rows.filter(TABS[s]).length}`])} value={tab} onChange={(v) => { setTab(v); setSel(null); }} />
       <div className="split">
         <div className="card"><h3>Queue</h3>
@@ -99,8 +112,16 @@ export default function AdoptionReview() {
 
             {(cur.outcome || cur.status === 'Rejected') && <>
               <Answers rows={[['Reviewed', fmtDate(cur.reviewed_at)], ...(cur.outcome ? [['Meet and greet', cur.meet_greet_done_at ? fmtDay(cur.meet_greet_done_at) : 'Not recorded'], [cur.outcome, fmtDate(cur.outcome_at)]] : []), ['Notes', cur.admin_notes || 'None']]} />
+              {cur.outcome === 'Adopted' && <div className="card tint sm"><b>Follow-up check</b>
+                {cur.follow_up_done_at ? <><p>Done on {fmtDate(cur.follow_up_done_at)}.</p>{cur.follow_up_note && <p>{cur.follow_up_note}</p>}</> : <>
+                  <p className="small">See how {pet} is doing in the new home. The Overview page reminds you on this date.</p>
+                  <Field label="Date of the check"><input type="date" value={check} onChange={(e) => setCheck(e.target.value)} /></Field>
+                  <Field label="How is the pet doing? (the adopter can read this)"><textarea value={checkNote} onChange={(e) => setCheckNote(e.target.value)} /></Field>
+                  <div className="row"><button className="btn sm primary" disabled={busy || !checkNote.trim()} onClick={() => run(() => supabase.from('adoption_applications').update({ follow_up_done_at: now(), follow_up_note: checkNote.trim() }).eq('id', cur.id), `Follow-up check done: ${who} and ${pet}`)}>Mark as done</button>
+                    <button className="btn sm" disabled={busy || !check || check === cur.follow_up_at} onClick={() => run(() => supabase.from('adoption_applications').update({ follow_up_at: check }).eq('id', cur.id), `Set follow-up check for ${who} and ${pet} on ${check}`)}>Save date</button></div></>}</div>}
               <Err error={error} />
-              <button className="btn sm" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={() => run(save({ archived_at: now() }), `Archived application: ${who} for ${pet}`, { close: true })}>Move to archive</button>
+              {waiting && <p className="small">Finish the follow-up check before you move this to the archive.</p>}
+              <button className="btn sm" style={{ alignSelf: 'flex-start' }} disabled={busy || waiting} onClick={() => run(save({ archived_at: now() }), `Archived application: ${who} for ${pet}`, { close: true })}>Move to archive</button>
             </>}
 
             <hr />

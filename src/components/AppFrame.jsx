@@ -10,14 +10,18 @@ const ROLE_LABEL = { user: 'Community member', rescuer: 'Field rescuer', admin: 
 function useAdminCounts(enabled, path) {
   const [c, setC] = useState({});
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled) return undefined;
     const n = (q) => q.then(({ count }) => count || 0);
-    Promise.all([
+    const load = () => Promise.all([
+
       n(supabase.from('stray_reports').select('id', { count: 'exact', head: true }).is('archived_at', null).in('status', ['Reported', 'Dispatched', 'Pending', 'Ongoing'])),
       n(supabase.from('adoption_applications').select('id', { count: 'exact', head: true }).eq('status', 'Submitted').is('archived_at', null)),
       n(supabase.from('volunteer_applications').select('id', { count: 'exact', head: true }).eq('status', 'Submitted').is('archived_at', null)),
       n(supabase.from('donations').select('id', { count: 'exact', head: true }).eq('status', 'Pending')),
     ]).then(([map, adopt, vol, don]) => setC({ map, adopt, vol, don }));
+    load();
+    const t = setInterval(load, 30000); // new reports and applications show without a reload
+    return () => clearInterval(t);
   }, [enabled, path]);
   return c;
 }

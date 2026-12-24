@@ -14,7 +14,7 @@ export default function Rescuer() {
     const { data } = await supabase.from('stray_reports').select('*').is('archived_at', null).in('status', ['Dispatched', 'Pending', 'Ongoing', 'Rescued']).order('created_at', { ascending: false });
     setRows(data || []);
   }, []);
-  useEffect(() => { load(); }, [load]);
+  useEffect(() => { load(); const t = setInterval(load, 20000); return () => clearInterval(t); }, [load]);
   const say = (t) => { setToast(t); setTimeout(() => setToast(''), 2500); };
 
   async function claim(r) {

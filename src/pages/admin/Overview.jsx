@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
-import { PIN_COLORS, audit, code, downloadCsv, fmtDate, initials } from '../../lib';
+import { PIN_COLORS, audit, cap, code, downloadCsv, fmtDate, fmtDay, initials } from '../../lib';
 import { Pill, Thumb, Toast, statusKind } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { GreetPet } from '../../components/Art';
@@ -13,19 +13,20 @@ const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good mor
 
 export default function Overview() {
   const { profile } = useAuth();
-  const [d, setD] = useState({ reports: [], pets: [], apps: [], vols: [], donations: [], audit: [] });
+  const [d, setD] = useState({ reports: [], pets: [], apps: [], vols: [], donations: [], audit: [], checks: [] });
   const [open1, setOpen1] = useState(null);
   const [toast, setToast] = useState('');
   const load = useCallback(async () => {
-    const [reports, pets, apps, vols, donations, log] = await Promise.all([
+    const [reports, pets, apps, vols, donations, log, checks] = await Promise.all([
       supabase.from('stray_reports').select(REPORT_SELECT).is('archived_at', null).order('created_at', { ascending: false }),
       supabase.from('pets').select('id,species,status').is('archived_at', null),
       supabase.from('adoption_applications').select('id,match_score,status,created_at,pets(name),profiles(full_name)').eq('status', 'Submitted').is('archived_at', null).order('created_at', { ascending: false }),
       supabase.from('volunteer_applications').select('id,created_at,answers,profiles(full_name)').eq('status', 'Submitted').is('archived_at', null).order('created_at'),
       supabase.from('donations').select('*').eq('status', 'Pending').order('created_at', { ascending: false }),
       supabase.from('audit_log').select('*').order('created_at', { ascending: false }).limit(4),
+      supabase.from('adoption_applications').select('id,follow_up_at,pets(name,species,photo_url),profiles(full_name)').eq('outcome', 'Adopted').is('follow_up_done_at', null).order('follow_up_at'),
     ]);
-    setD({ reports: reports.data || [], pets: pets.data || [], apps: apps.data || [], vols: vols.data || [], donations: donations.data || [], audit: log.data || [] });
+    setD({ reports: reports.data || [], pets: pets.data || [], apps: apps.data || [], vols: vols.data || [], donations: donations.data || [], audit: log.data || [], checks: (checks.data || []).filter((x) => x.follow_up_at) });
   }, []);
   useEffect(() => { load(); }, [load]);
 
@@ -37,6 +38,7 @@ export default function Overview() {
 
   const changed = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); load(); };
   async function markDonation(x, status) { await supabase.from('donations').update({ status }).eq('id', x.id); await audit(profile, `${status} donation of ₱${x.amount} from ${x.donor_name || 'anonymous'}`); load(); }
+  const today = new Date().toLocaleDateString('en-CA'), due = d.checks.filter((x) => x.follow_up_at <= today);
   const Stat = ({ icon, n, l, s }) => <div className="statcard"><span className="ic"><Icon name={icon} size={18} /></span><div className="n">{n}</div><div><div className="l">{l}</div><small>{s}</small></div></div>;
   const Pop = ({ label, n, max }) => <div className="stack" style={{ gap: 6 }}><div className="kv"><span>{label}</span><b>{n}</b></div><div className="bar"><i style={{ width: `${max ? Math.max(3, n / max * 100) : 0}%` }} /></div></div>;
 
@@ -86,6 +88,8 @@ export default function Overview() {
 
         <div className="stack" style={{ gap: 22 }}>
           <div className="card"><h3>Shelter population</h3><p className="small">{inCare.length} animals in care</p><Pop label="Dogs" n={dogs} max={Math.max(dogs, cats, 1)} /><Pop label="Cats" n={cats} max={Math.max(dogs, cats, 1)} /></div>
+          <div className="card"><h3>Follow-up checks</h3><p className="small">{due.length ? `${due.length} due now. Ask how the adopted pet is doing.` : 'Nothing is due today.'}</p>
+            {d.checks.slice(0, 4).map((x) => <Link className="qrow" key={x.id} to={`/admin/adoptions?open=${x.id}`} style={{ color: 'inherit' }}><Thumb pet={x.pets} size={44} /><div className="grow"><b>{x.pets?.name} · {cap(x.profiles?.full_name)}</b><p className="small">{fmtDay(x.follow_up_at)}</p></div><Pill kind={x.follow_up_at <= today ? 'red' : 'gray'}>{x.follow_up_at < today ? 'Overdue' : x.follow_up_at === today ? 'Due today' : 'Coming up'}</Pill></Link>)}</div>
           <div className="card"><h3>Donation ledger</h3><p className="small">{d.donations.length} entries waiting for verification</p>
             {d.donations.slice(0, 3).map((x) => <div className="card tint sm" key={x.id} style={{ gap: 8 }}><div className="row between"><b>₱{x.amount} · {x.method}</b><Pill kind="warn">Pending</Pill></div><p className="small">{x.donor_name || 'Anonymous'} · {fmtDate(x.created_at)}</p><div className="row" style={{ gap: 8 }}><button className="btn sm primary" style={{ flex: 1 }} onClick={() => markDonation(x, 'Verified')}>Verify</button><button className="btn sm" style={{ flex: 1 }} onClick={() => markDonation(x, 'Rejected')}>Reject</button></div></div>)}
             {!d.donations.length && <p>Nothing to verify.</p>}</div>

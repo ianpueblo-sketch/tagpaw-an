@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
-import { APPLY_SECTIONS, getWeights, scorePet } from '../lib';
+import { APPLY_SECTIONS, exclusion, getWeights, matchPet } from '../lib';
 import { Chips, Err, Field, Group, Modal, Thumb } from '../components/ui';
 
 export default function Apply() {
@@ -44,7 +44,7 @@ export default function Apply() {
     if (blocked) { setTimeout(() => form.current?.querySelector('.need')?.scrollIntoView({ behavior: 'smooth', block: 'center' })); return; }
     setBusy(true);
     const answers = Object.fromEntries(APPLY_SECTIONS.flatMap((s) => s.fields).filter((q) => shown(q) && String(f[q.k] ?? '').trim()).map((q) => [q.k, String(f[q.k]).trim()]));
-    const m = test ? scorePet(test, pet, await getWeights()) : { score: null, breakdown: null };
+    const m = test ? matchPet(test, pet, await getWeights()) : { score: null, breakdown: null };
     const { error } = await supabase.from('adoption_applications').insert({ user_id: profile.id, pet_id: id, answers, match_score: m.score, breakdown: m.breakdown });
     setBusy(false);
     if (error) setError(error); else setSent(true);
@@ -59,6 +59,7 @@ export default function Apply() {
         <div className="row" style={{ flexWrap: 'nowrap' }}><Thumb pet={pet} size={72} /><div><span className="eyebrow">Adoption application</span><h2>Apply to adopt {pet.name}</h2><p className="small">{pet.species} · {pet.age_years ?? '?'} yr · {pet.sex} · {pet.size}</p></div></div>
         <p>Your answers help the shelter check that {pet.name} will be safe and happy with you. Only shelter administrators can read them.</p>
         {!test && <div className="notice">You have not taken the compatibility test yet. <Link to="/quiz"><b>Take it first</b></Link> so the shelter can see your match score.</div>}
+        {test && exclusion(test, pet) && <div className="flags strict"><b>⚠ Please read this first</b><p>{exclusion(test, pet)}. The shelter's rules do not allow an adoption in this case. If your answer has changed, <Link to="/quiz?edit=1"><b>update your test</b></Link>.</p></div>}
         {APPLY_SECTIONS.map((s) => (
           <section className="formsec" key={s.title}><h3>{s.title}</h3>
             <div className="formgrid">{s.fields.filter(shown).map((q) => {

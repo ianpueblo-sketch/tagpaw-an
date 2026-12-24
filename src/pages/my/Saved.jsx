@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../supabase';
-import { CARE, ENERGY, getWeights, scorePet, yesNo } from '../../lib';
+import { CARE, ENERGY, getWeights, matchPet, yesNo } from '../../lib';
 import { useEffect } from 'react';
 import { Err, PetPhoto, Pill, Seg, statusKind } from '../../components/ui';
 import { useMine } from './data';
@@ -26,7 +26,7 @@ export default function Saved() {
         <div className="petcard" key={p.id}><PetPhoto pet={p} /><div className="body">
           <div className="name"><h3>{p.name}</h3><span>{p.species}</span></div><div><Pill kind={statusKind(p.status)}>{p.status}</Pill></div>
           <p className="small">{p.age_years ?? '?'} yr · {p.sex} · {p.size}</p>
-          {test && w && <div className="kv"><span>Your match</span><b>{scorePet(test, p, w).score}%</b></div>}
+          {test && w && <div className="kv"><span>Your match</span><b>{matchPet(test, p, w).excluded ? 'Not a safe match' : `${matchPet(test, p, w).score}%`}</b></div>}
           <div className="kv"><span>Energy</span><b>{ENERGY[p.energy] || 'Unknown'}</b></div><div className="kv"><span>Good with other pets</span><b>{yesNo(p.good_with_pets)}</b></div><div className="kv"><span>Good with children</span><b>{yesNo(p.good_with_kids)}</b></div><div className="kv"><span>Care needs</span><b>{CARE[p.care_level] || 'Unknown'}</b></div>
           <div className="row" style={{ gap: 8, marginTop: 6 }}><Link className="btn sm" to={`/pets/${p.id}`}>View profile</Link>{applied(p) ? <Link className="btn sm" to="/dashboard/applications">Applied</Link> : p.status === 'Ready for Adoption' && <Link className="btn sm primary" to={`/apply/${p.id}`}>Apply</Link>}<button className="btn sm danger" onClick={() => remove(p)} aria-label={`Remove ${p.name} from saved pets`}>Remove</button></div>
         </div></div>))}</div>}

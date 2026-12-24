@@ -26,8 +26,9 @@ export function useMine(...keys) {
   useEffect(() => {
     load();
     const back = () => { if (!document.hidden) load(); }; // fresh status when they return to the page
+    const t = setInterval(back, 30000); // and while the page stays open
     document.addEventListener('visibilitychange', back);
-    return () => document.removeEventListener('visibilitychange', back);
+    return () => { clearInterval(t); document.removeEventListener('visibilitychange', back); };
   }, [load]);
   return { d, load, error, profile };
 }

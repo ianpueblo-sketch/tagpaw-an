@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth, homeFor } from './auth';
 import { Shell } from './components/Layout';
 import Celebrations from './components/Celebrations';
+import DispatchAlert from './components/DispatchAlert';
 import AppFrame from './components/AppFrame';
 import Home from './pages/Home';
 import { SignIn, SignUp } from './pages/Auth';
@@ -43,6 +44,7 @@ export default function App() {
   return (
     <>
     <Celebrations />
+    <DispatchAlert />
     <Routes>
       <Route element={<Shell />}>
         <Route path="/" element={<Home />} />
