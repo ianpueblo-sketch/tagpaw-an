@@ -17,7 +17,7 @@ On Android and desktop Chrome or Edge, the home page shows an **Install** card. 
 The build writes `sw.js` (from `sw.template.js`), which keeps the site's own files so it opens without a signal. Supabase data is never stored in that cache.
 
 ## Language and text size
-The bar at the top switches between English, Filipino and Bisaya, and turns larger text on or off. Translations are in `src/words.js`; a line that is not listed there shows in English. The public pages and the report form are translated. The dashboards are in English.
+The **Language** button at the top opens a list with English, Filipino and Bisaya. **A+** turns larger text on or off. Translations are in `src/words.js`; a line that is not listed there shows in English. The public pages and the report form are translated. The dashboards are in English.
 
 ## Set up Supabase
 1. Create a project at supabase.com.

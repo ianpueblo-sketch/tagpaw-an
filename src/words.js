@@ -10,7 +10,6 @@ export const WORDS = {
   'Sign in': ['Mag-sign in', 'Mag-sign in'],
   'Menu': ['Menu', 'Menu'],
   'Larger text': ['Mas malaking letra', 'Mas dagkong letra'],
-  'Language': ['Wika', 'Pinulongan'],
   'For the love of paws. For a kinder community.': ['Para sa mga hayop. Para sa mas mabait na komunidad.', 'Para sa mga hayop. Para sa mas buotan nga komunidad.'],
   'Contact the shelter': ['Makipag-ugnayan sa shelter', 'Kontaka ang shelter'],
   'You are offline. You can still write a stray report, and we will send it when you are online.': ['Wala kang internet. Puwede ka pa ring gumawa ng report, at ipapadala namin ito kapag may internet ka na.', 'Wala kay internet. Makahimo gihapon ka og report, ug among ipadala kung naa na kay internet.'],

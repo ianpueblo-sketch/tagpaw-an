@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { WORDS } from './words';
 
 export const LANGS = [['en', 'English'], ['fil', 'Filipino'], ['ceb', 'Bisaya']];
@@ -27,12 +27,31 @@ export function BigText() {
   return <button type="button" className={`bigbtn ${big ? 'on' : ''}`} aria-pressed={big} onClick={() => setBig(!big)}><b>A+</b><span>{tr('Larger text')}</span></button>;
 }
 
-export function ViewBar() {
-  const { lang, setLang, tr } = useView();
+// One "Language" button. The choices open under it. The word stays the same in every language, so it is easy to find again.
+function LanguageMenu() {
+  const { lang, setLang } = useView();
+  const [open, setOpen] = useState(false);
+  const box = useRef(null), btn = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => { if (!box.current?.contains(e.target)) setOpen(false); };
+    const esc = (e) => { if (e.key === 'Escape') { setOpen(false); btn.current?.focus(); } };
+    document.addEventListener('pointerdown', away); document.addEventListener('keydown', esc);
+    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
+  }, [open]);
+  const pick = (v) => { setLang(v); setOpen(false); btn.current?.focus(); };
   return (
-    <div className="viewbar"><div className="wrap">
-      <div className="langs" role="group" aria-label={tr('Language')}>{LANGS.map(([v, l]) => <button type="button" key={v} lang={v} className={lang === v ? 'on' : ''} aria-pressed={lang === v} onClick={() => setLang(v)}>{l}</button>)}</div>
-      <BigText />
-    </div></div>
+    <div className="langmenu" ref={box} onBlur={(e) => { if (e.relatedTarget && !box.current?.contains(e.relatedTarget)) setOpen(false); }}>
+      <button type="button" ref={btn} className="langbtn" aria-expanded={open} aria-controls="lang-list" onClick={() => setOpen(!open)}>
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3 3 3.6 6 3.6 9s-.6 6-3.6 9c-3-3-3.6-6-3.6-9S9 6 12 3Z" /></svg>
+        Language
+        <svg className="caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 9 7 7 7-7" /></svg>
+      </button>
+      {open && <div className="langlist" id="lang-list" role="group" aria-label="Language">{LANGS.map(([v, l]) => <button type="button" key={v} lang={v} className={lang === v ? 'on' : ''} aria-pressed={lang === v} onClick={() => pick(v)}><span>{l}</span>{lang === v && <b aria-hidden="true">✓</b>}</button>)}</div>}
+    </div>
   );
+}
+
+export function ViewBar() {
+  return <div className="viewbar"><div className="wrap"><LanguageMenu /><BigText /></div></div>;
 }
