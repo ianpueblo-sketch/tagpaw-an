@@ -5,6 +5,26 @@ export const LANGS = [['en', 'English'], ['fil', 'Filipino'], ['ceb', 'Bisaya']]
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* works for this visit only */ } };
 const Ctx = createContext(null);
+
+// ---- translating ----
+let now = -1; // which column of WORDS is in use; -1 is English
+const word = (s) => (now >= 0 && Object.hasOwn(WORDS, s) && WORDS[s][now]) || s;
+// tr('Sent {a}', { a: date }). App redraws everything when the language changes, so this works in any component.
+export function tr(s, vars) {
+  if (typeof s !== 'string') return s;
+  let out = word(s);
+  if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, () => (typeof v === 'string' ? word(v) : v ?? ''));
+  return out;
+}
+// For sentences that are already filled in, like a line of the audit log: "Approved adoption application: Ana for Luna"
+let patterns;
+export function trLine(s) {
+  if (typeof s !== 'string' || now < 0) return s;
+  if (word(s) !== s) return word(s);
+  patterns ??= Object.keys(WORDS).filter((k) => /\{\w+\}/.test(k) && k.replace(/\{\w+\}/g, '').trim().length > 5).map((k) => ({ k, names: [...k.matchAll(/\{(\w+)\}/g)].map((m) => m[1]), re: new RegExp(`^${k.split(/\{\w+\}/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)')}$`) })).sort((a, b) => b.k.length - a.k.length);
+  for (const p of patterns) { const m = s.match(p.re); if (m) return tr(p.k, Object.fromEntries(p.names.map((n, i) => [n, m[i + 1]]))); }
+  return s;
+}
 export const useView = () => useContext(Ctx);
 export const useT = () => useContext(Ctx).tr;
 
@@ -15,9 +35,8 @@ export function ViewProvider({ children }) {
   useEffect(() => { document.documentElement.lang = lang; write('tagpaw-lang', lang); }, [lang]);
   useEffect(() => { document.documentElement.classList.toggle('big', big); write('tagpaw-big', big ? '1' : '0'); }, [big]);
   const value = useMemo(() => {
-    const i = lang === 'fil' ? 0 : lang === 'ceb' ? 1 : -1;
-    const tr = (s, vars) => { let out = (i >= 0 && WORDS[s]?.[i]) || s; if (vars) for (const [k, v] of Object.entries(vars)) out = out.replace(`{${k}}`, () => v); return out; };
-    return { lang, setLang, big, setBig, tr };
+    now = lang === 'fil' ? 0 : lang === 'ceb' ? 1 : -1;
+    return { lang, setLang, big, setBig, tr: (...a) => tr(...a) }; // a new function each time, so nothing keeps old words
   }, [lang, big]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
@@ -28,7 +47,7 @@ export function BigText() {
 }
 
 // One "Language" button. The choices open under it. The word stays the same in every language, so it is easy to find again.
-function LanguageMenu() {
+export function LanguageMenu() {
   const { lang, setLang } = useView();
   const [open, setOpen] = useState(false);
   const box = useRef(null), btn = useRef(null);

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import confetti from 'canvas-confetti';
+import { tr, trLine } from '../i18n';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
 import { cap, fmtDate, isFieldRole } from '../lib';
@@ -77,11 +78,11 @@ export default function Celebrations() {
     <Modal onClose={() => close()}>
       <div className="congrats">
         {news.pets?.photo_url ? <img className="congratsph" src={news.pets.photo_url} alt={news.pets.name} /> : <GreetPet />}
-        <span className="eyebrow">{c.eyebrow}</span>
-        <h2>{c.title(cap(profile.full_name).split(' ')[0] || 'friend')}</h2>
-        <p>{c.text}</p>
-        <p><b>{c.thanks}</b></p>
-        <div className="row"><button className="btn primary" onClick={() => close(c.to)}>{c.button}</button><button className="btn" onClick={() => close()}>Close</button></div>
+        <span className="eyebrow">{trLine(c.eyebrow)}</span>
+        <h2>{trLine(c.title(cap(profile.full_name).split(' ')[0] || 'friend'))}</h2>
+        <p>{trLine(c.text)}</p>
+        <p><b>{trLine(c.thanks)}</b></p>
+        <div className="row"><button className="btn primary" onClick={() => close(c.to)}>{trLine(c.button)}</button><button className="btn" onClick={() => close()}>{tr('Close')}</button></div>
       </div>
     </Modal>
   );

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { tr } from '../i18n';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
 import Icon from './Icon';
@@ -41,10 +42,10 @@ export default function DispatchAlert() {
   return (
     <div className="alertbar" role="alert">
       <span className="ic"><Icon name="pin" size={18} /></span>
-      <div className="grow"><b>{fresh.length > 1 ? `${fresh.length} new dispatches` : mine ? 'A dispatch was assigned to you' : 'New dispatch'}</b>
-        <p className="small">{fresh.length > 1 ? 'Open the list to see them.' : `${r.animal_type} · ${r.condition} · ${r.barangay}`}</p></div>
-      <button className="btn sm primary" onClick={() => close(true)}>View</button>
-      <button className="btn sm" onClick={() => close(false)}>Close</button>
+      <div className="grow"><b>{fresh.length > 1 ? tr('{a} new dispatches', { a: fresh.length }) : mine ? tr('A dispatch was assigned to you') : tr('New dispatch')}</b>
+        <p className="small">{fresh.length > 1 ? tr('Open the list to see them.') : `${tr(r.animal_type)} · ${tr(r.condition)} · ${r.barangay}`}</p></div>
+      <button className="btn sm primary" onClick={() => close(true)}>{tr('View')}</button>
+      <button className="btn sm" onClick={() => close(false)}>{tr('Close')}</button>
     </div>
   );
 }

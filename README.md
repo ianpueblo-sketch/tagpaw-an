@@ -23,7 +23,7 @@ The link in the email opens `/#/reset`. Supabase's own mail service only sends t
 Run `supabase/update-duplicates.sql` once. A new report is flagged when it is for the same kind of animal as an open report, within the distance and time set in **Users and settings**.
 
 ## Language and text size
-The **Language** button at the top opens a list with English, Filipino and Bisaya. **A+** turns larger text on or off. Translations are in `src/words.js`; a line that is not listed there shows in English. The public pages, the report form, the match test and the adoption form are translated. The dashboards are in English.
+The **Language** button at the top opens a list with English, Filipino and Bisaya. **A+** turns larger text on or off. Translations are in `src/words.js`; a line that is not listed there shows in English. All pages are translated, including the member, field rescuer and administrator dashboards. Text typed by people (pet stories, notes, messages) and CSV exports stay as entered.
 
 ## Set up Supabase
 1. Create a project at supabase.com.

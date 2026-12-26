@@ -1,5 +1,6 @@
 import { Link, Navigate, Route, Routes } from 'react-router-dom';
 import { useAuth, homeFor } from './auth';
+import { tr, useView } from './i18n';
 import { Shell } from './components/Layout';
 import Celebrations from './components/Celebrations';
 import ReportSender from './components/ReportSender';
@@ -35,15 +36,16 @@ import AuditLog from './pages/admin/AuditLog';
 
 function Guard({ roles, children }) {
   const { profile, session, loading } = useAuth();
-  if (loading) return <div className="wrap" style={{ padding: 40 }}>Loading…</div>;
+  if (loading) return <div className="wrap" style={{ padding: 40 }}>{tr('Loading…')}</div>;
   if (!session) return <Navigate to="/signin" replace />;
-  if (!profile) return <div className="wrap" style={{ padding: 40 }}>{navigator.onLine ? 'Loading profile…' : <div className="card"><h2>You are offline</h2><p>Your dashboard opens again when you are online. You can still write a stray report now.</p><Link className="btn primary" to="/report">Report a stray</Link></div>}</div>;
-  if (!profile.active) return <div className="wrap" style={{ padding: 40 }}><div className="err">This account is deactivated. Contact the shelter.</div></div>;
+  if (!profile) return <div className="wrap" style={{ padding: 40 }}>{navigator.onLine ? 'Loading profile…' : <div className="card"><h2>{tr('You are offline')}</h2><p>{tr('Your dashboard opens again when you are online. You can still write a stray report now.')}</p><Link className="btn primary" to="/report">{tr('Report a stray')}</Link></div>}</div>;
+  if (!profile.active) return <div className="wrap" style={{ padding: 40 }}><div className="err">{tr('This account is deactivated. Contact the shelter.')}</div></div>;
   if (roles && !roles.includes(profile.role)) return <Navigate to={homeFor(profile.role)} replace />;
   return children;
 }
 
 export default function App() {
+  useView(); // redraw every page when the language or text size changes
   return (
     <>
     <Celebrations />

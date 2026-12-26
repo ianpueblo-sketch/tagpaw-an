@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import Cropper from 'react-easy-crop';
+import { tr } from '../i18n';
 import { Err, Modal } from './ui';
 
 const MAX = 1200;
@@ -41,11 +42,11 @@ export default function PhotoCropper({ source, onDone, onClose }) {
   }
   return (
     <Modal onClose={onClose}>
-      <h2>Crop photo</h2><p>Drag the photo to move it. Use the slider, or pinch, to zoom.</p>
+      <h2>{tr('Crop photo')}</h2><p>{tr('Drag the photo to move it. Use the slider, or pinch, to zoom.')}</p>
       {url && <div className="cropbox"><Cropper image={url} crop={crop} zoom={zoom} aspect={4 / 3} onCropChange={setCrop} onZoomChange={setZoom} onCropComplete={complete} /></div>}
-      {url && <label className="f">Zoom<input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} /></label>}
+      {url && <label className="f">{tr('Zoom')}<input type="range" min="1" max="3" step="0.05" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} /></label>}
       <Err error={error} />
-      <div className="row">{url && <button type="button" className="btn primary" disabled={!area || busy} onClick={done}>Use this photo</button>}<button type="button" className="btn" onClick={onClose}>Cancel</button></div>
+      <div className="row">{url && <button type="button" className="btn primary" disabled={!area || busy} onClick={done}>{tr('Use this photo')}</button>}<button type="button" className="btn" onClick={onClose}>{tr('Cancel')}</button></div>
     </Modal>
   );
 }

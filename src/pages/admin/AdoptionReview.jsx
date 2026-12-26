@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { tr, trLine } from '../../i18n';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
 import { APPLY_LABELS, CRITERIA, appStage, applicationFlags, audit, cap, downloadCsv, fmtDate, fmtDay, initials, labelFor } from '../../lib';
@@ -11,7 +12,7 @@ const local = (d) => { if (!d) return ''; const t = new Date(d); return new Date
 
 // still waiting for a decision
 const open = (r) => !r.outcome && r.status !== 'Rejected';
-const Flag = ({ list }) => <span className={`flagcount ${list[0].strict ? 'strict' : ''}`}>⚠ {list.length} {list.length === 1 ? 'warning' : 'warnings'}</span>;
+const Flag = ({ list }) => <span className={`flagcount ${list[0].strict ? 'strict' : ''}`}>⚠ {list.length} {list.length === 1 ? tr('warning') : tr('warnings')}</span>;
 
 export default function AdoptionReview() {
   const { profile } = useAuth();
@@ -61,10 +62,10 @@ export default function AdoptionReview() {
   const now = () => new Date().toISOString();
 
   const asks = {
-    approve: { title: `Approve ${who}?`, text: `This approves ${who} for a meet and greet with ${pet}. ${pet} is not marked Adopted until you confirm the adoption.`, warn: strict, yes: strict.length ? 'Approve anyway' : 'Approve', act: () => run(save({ status: 'Approved', home_visit_date: visit || null, reviewed_at: now() }), `Approved adoption application: ${who} for ${pet}`, { go: 'Approved' }) },
-    reject: { title: `Reject ${who}?`, text: 'The applicant will see the decision and your notes.', yes: 'Reject', danger: true, act: () => run(save({ status: 'Rejected', home_visit_date: visit || null, reviewed_at: now() }), `Rejected adoption application: ${who} for ${pet}`, { close: true }) },
-    adopt: { title: `Confirm that ${who} adopts ${pet}?`, text: `${pet} will be marked Adopted and will leave the list of pets waiting for a home.`, yes: 'Confirm adoption', act: () => run(() => supabase.rpc('complete_adoption', { app: cur.id, proceed: true }), `Confirmed adoption: ${who} adopted ${pet}`, { go: 'Adopted' }) },
-    stop: { title: `${who} will not adopt ${pet}?`, text: `This closes the application. ${pet} stays available for other families.`, yes: 'Close application', danger: true, act: () => run(() => supabase.rpc('complete_adoption', { app: cur.id, proceed: false }), `Adoption did not proceed: ${who} for ${pet}`, { go: 'Did not proceed' }) },
+    approve: { title: tr('Approve {a}?', { a: who }), text: tr('This approves {a} for a meet and greet with {b}. {c} is not marked Adopted until you confirm the adoption.', { a: who, b: pet, c: pet }), warn: strict, yes: strict.length ? tr('Approve anyway') : tr('Approve'), act: () => run(save({ status: 'Approved', home_visit_date: visit || null, reviewed_at: now() }), `Approved adoption application: ${who} for ${pet}`, { go: 'Approved' }) },
+    reject: { title: tr('Reject {a}?', { a: who }), text: tr('The applicant will see the decision and your notes.'), yes: tr('Reject'), danger: true, act: () => run(save({ status: 'Rejected', home_visit_date: visit || null, reviewed_at: now() }), `Rejected adoption application: ${who} for ${pet}`, { close: true }) },
+    adopt: { title: tr('Confirm that {a} adopts {b}?', { a: who, b: pet }), text: tr('{a} will be marked Adopted and will leave the list of pets waiting for a home.', { a: pet }), yes: tr('Confirm adoption'), act: () => run(() => supabase.rpc('complete_adoption', { app: cur.id, proceed: true }), `Confirmed adoption: ${who} adopted ${pet}`, { go: 'Adopted' }) },
+    stop: { title: tr('{a} will not adopt {b}?', { a: who, b: pet }), text: tr('This closes the application. {a} stays available for other families.', { a: pet }), yes: tr('Close application'), danger: true, act: () => run(() => supabase.rpc('complete_adoption', { app: cur.id, proceed: false }), `Adoption did not proceed: ${who} for ${pet}`, { go: 'Did not proceed' }) },
   };
   const q = ask && asks[ask];
   // only what the shelter needs for its records: no phone, address or other private answers
@@ -73,65 +74,65 @@ export default function AdoptionReview() {
 
   return (
     <>
-      <div className="pagehead"><div><span className="eyebrow">Review pet adoption application</span><h1>Adoption review</h1><p>Approve the applicant, hold the meet and greet, then confirm if the adoption goes ahead.</p></div>
-        <button className="btn" disabled={!rows.length} onClick={exportCsv}>Export CSV</button></div>
+      <div className="pagehead"><div><span className="eyebrow">{tr('Review pet adoption application')}</span><h1>{tr('Adoption review')}</h1><p>{tr('Approve the applicant, hold the meet and greet, then confirm if the adoption goes ahead.')}</p></div>
+        <button className="btn" disabled={!rows.length} onClick={exportCsv}>{tr('Export CSV')}</button></div>
       <Chips items={Object.keys(TABS).map((s) => [s, `${s} ${rows.filter(TABS[s]).length}`])} value={tab} onChange={(v) => { setTab(v); setSel(null); }} />
       <div className="split">
-        <div className="card"><h3>Queue</h3>
-          <div>{shown.map((r) => <button className={`item ${sel === r.id ? 'on' : ''}`} key={r.id} onClick={() => setSel(r.id)}><span className="avatar">{initials(r.profiles?.full_name)}</span><span className="grow"><b>{cap(r.profiles?.full_name) || 'No name'}</b><p className="small">For {r.pets?.name} · {fmtDate(r.created_at)}{r.match_score != null ? ` · ${r.match_score}% match` : ''}</p>{open(r) && applicationFlags(r.answers, r.pets).length > 0 && <Flag list={applicationFlags(r.answers, r.pets)} />}</span><Pill kind={statusKind(appStage(r))}>{appStage(r)}</Pill></button>)}</div>
-          {!shown.length && <p>Nothing here.</p>}</div>
-        {!cur ? <div className="card"><p>Select an application to review it.</p></div> : (
+        <div className="card"><h3>{tr('Queue')}</h3>
+          <div>{shown.map((r) => <button className={`item ${sel === r.id ? 'on' : ''}`} key={r.id} onClick={() => setSel(r.id)}><span className="avatar">{initials(r.profiles?.full_name)}</span><span className="grow"><b>{cap(r.profiles?.full_name) || tr('No name')}</b><p className="small">{tr('For {a} · {b}{c}', { a: r.pets?.name, b: fmtDate(r.created_at), c: r.match_score != null ? tr(' · {a}% match', { a: r.match_score }) : '' })}</p>{open(r) && applicationFlags(r.answers, r.pets).length > 0 && <Flag list={applicationFlags(r.answers, r.pets)} />}</span><Pill kind={statusKind(appStage(r))}>{tr(appStage(r))}</Pill></button>)}</div>
+          {!shown.length && <p>{tr('Nothing here.')}</p>}</div>
+        {!cur ? <div className="card"><p>{tr('Select an application to review it.')}</p></div> : (
           <div className="card" key={cur.id}>
-            <div className="row" style={{ flexWrap: 'nowrap' }}><Thumb pet={cur.pets} size={64} /><div className="stack" style={{ gap: 6 }}><h3>{who} · applying for {pet}</h3><div><Pill kind={statusKind(appStage(cur))}>{appStage(cur)}</Pill></div></div></div>
+            <div className="row" style={{ flexWrap: 'nowrap' }}><Thumb pet={cur.pets} size={64} /><div className="stack" style={{ gap: 6 }}><h3>{tr('{a} · applying for {b}', { a: who, b: pet })}</h3><div><Pill kind={statusKind(appStage(cur))}>{tr(appStage(cur))}</Pill></div></div></div>
 
-            {open(cur) && flags.length > 0 && <div className={`flags ${strict.length ? 'strict' : ''}`} role="note"><b>⚠ Check before you decide</b><ul>{flags.map((x) => <li key={x.text} className={x.strict ? 'strict' : ''}>{x.text}</li>)}</ul>{strict.length > 0 && <p className="small">The shelter's rules do not allow an adoption in this case. Talk to the applicant first if you think the answer is wrong.</p>}</div>}
+            {open(cur) && flags.length > 0 && <div className={`flags ${strict.length ? 'strict' : ''}`} role="note"><b>⚠ {tr('Check before you decide')}</b><ul>{flags.map((x) => <li key={x.text} className={x.strict ? 'strict' : ''}>{trLine(x.text)}</li>)}</ul>{strict.length > 0 && <p className="small">{tr('The shelter\'s rules do not allow an adoption in this case. Talk to the applicant first if you think the answer is wrong.')}</p>}</div>}
 
             {cur.status === 'Submitted' && !cur.outcome && <>
-              <Field label="Notes (the applicant can read these)"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
-              <Field label="Home visit date"><input type="date" value={visit} onChange={(e) => setVisit(e.target.value)} /></Field>
+              <Field label={tr('Notes (the applicant can read these)')}><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+              <Field label={tr('Home visit date')}><input type="date" value={visit} onChange={(e) => setVisit(e.target.value)} /></Field>
               <Err error={error} />
-              <div className="row"><button className="btn primary" disabled={busy} onClick={() => setAsk('approve')}>Approve</button><button className="btn danger" disabled={busy} onClick={() => setAsk('reject')}>Reject</button><button className="btn" disabled={!visit || busy} onClick={() => run(save({ home_visit_date: visit }), `Scheduled home visit for ${who} (${pet}) on ${visit}`)}>Save home visit</button></div>
+              <div className="row"><button className="btn primary" disabled={busy} onClick={() => setAsk('approve')}>{tr('Approve')}</button><button className="btn danger" disabled={busy} onClick={() => setAsk('reject')}>{tr('Reject')}</button><button className="btn" disabled={!visit || busy} onClick={() => run(save({ home_visit_date: visit }), `Scheduled home visit for ${who} (${pet}) on ${visit}`)}>{tr('Save home visit')}</button></div>
             </>}
 
             {cur.status === 'Approved' && !cur.outcome && <>
-              {rival && <div className="notice">{cap(rival.profiles?.full_name)} is also approved for {pet}. Only one adoption can be confirmed.</div>}
-              <div className="card tint sm"><b>Step 1. Meet and greet</b>
-                {cur.meet_greet_done_at ? <p>Done on {fmtDate(cur.meet_greet_done_at)}.</p> : <>
-                  <Field label="Date and time"><input type="datetime-local" value={meet} onChange={(e) => setMeet(e.target.value)} /></Field>
-                  <div className="row"><button className="btn sm primary" disabled={!meet || busy} onClick={() => run(save({ meet_greet_at: new Date(meet).toISOString() }), `Set meet and greet for ${who} and ${pet}`)}>{cur.meet_greet_at ? 'Change date' : 'Set date'}</button>
-                    <button className="btn sm" disabled={!cur.meet_greet_at || busy} onClick={() => run(save({ meet_greet_done_at: now() }), `Meet and greet done: ${who} and ${pet}`)}>Mark as done</button></div></>}</div>
-              <div className="card tint sm"><b>Step 2. Final confirmation</b>
-                {!cur.meet_greet_done_at ? <p>Finish the meet and greet first.</p> : <>
-                  <p>{cur.adopter_answer === 'Yes' ? `${who} said yes, they will adopt ${pet}.` : cur.adopter_answer === 'No' ? `${who} said they will not continue.` : `${who} has not answered on the site yet. You can confirm for them if they told you in person.`}</p>
-                  <p><b>Will the adopter proceed to adopt {pet}?</b></p>
-                  <div className="row"><button className="btn sm primary" disabled={busy} onClick={() => setAsk('adopt')}>Yes, confirm adoption</button><button className="btn sm danger" disabled={busy} onClick={() => setAsk('stop')}>No, will not proceed</button></div></>}</div>
-              <Field label="Notes (the applicant can read these)"><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
-              <button className="btn sm" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={() => run(save({}), `Updated notes for ${who} (${pet})`)}>Save notes</button>
+              {rival && <div className="notice">{tr('{a} is also approved for {b}. Only one adoption can be confirmed.', { a: cap(rival.profiles?.full_name), b: pet })}</div>}
+              <div className="card tint sm"><b>{tr('Step 1. Meet and greet')}</b>
+                {cur.meet_greet_done_at ? <p>{tr('Done on {a}.', { a: fmtDate(cur.meet_greet_done_at) })}</p> : <>
+                  <Field label={tr('Date and time')}><input type="datetime-local" value={meet} onChange={(e) => setMeet(e.target.value)} /></Field>
+                  <div className="row"><button className="btn sm primary" disabled={!meet || busy} onClick={() => run(save({ meet_greet_at: new Date(meet).toISOString() }), `Set meet and greet for ${who} and ${pet}`)}>{cur.meet_greet_at ? tr('Change date') : tr('Set date')}</button>
+                    <button className="btn sm" disabled={!cur.meet_greet_at || busy} onClick={() => run(save({ meet_greet_done_at: now() }), `Meet and greet done: ${who} and ${pet}`)}>{tr('Mark as done')}</button></div></>}</div>
+              <div className="card tint sm"><b>{tr('Step 2. Final confirmation')}</b>
+                {!cur.meet_greet_done_at ? <p>{tr('Finish the meet and greet first.')}</p> : <>
+                  <p>{cur.adopter_answer === 'Yes' ? tr('{a} said yes, they will adopt {b}.', { a: who, b: pet }) : cur.adopter_answer === 'No' ? tr('{a} said they will not continue.', { a: who }) : tr('{a} has not answered on the site yet. You can confirm for them if they told you in person.', { a: who })}</p>
+                  <p><b>{tr('Will the adopter proceed to adopt {a}?', { a: pet })}</b></p>
+                  <div className="row"><button className="btn sm primary" disabled={busy} onClick={() => setAsk('adopt')}>{tr('Yes, confirm adoption')}</button><button className="btn sm danger" disabled={busy} onClick={() => setAsk('stop')}>{tr('No, will not proceed')}</button></div></>}</div>
+              <Field label={tr('Notes (the applicant can read these)')}><textarea value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
+              <button className="btn sm" style={{ alignSelf: 'flex-start' }} disabled={busy} onClick={() => run(save({}), `Updated notes for ${who} (${pet})`)}>{tr('Save notes')}</button>
               <Err error={error} />
             </>}
 
             {(cur.outcome || cur.status === 'Rejected') && <>
               <Answers rows={[['Reviewed', cur.reviewed_at ? fmtDate(cur.reviewed_at) : 'Not reviewed'], ...(cur.outcome ? [['Meet and greet', cur.meet_greet_done_at ? fmtDay(cur.meet_greet_done_at) : 'Not recorded'], [cur.outcome, fmtDate(cur.outcome_at)]] : []), ...(cur.outcome === 'Withdrawn' ? [['Reason given', cur.withdraw_reason || 'None']] : []), ['Notes', cur.admin_notes || 'None']]} />
-              {cur.outcome === 'Adopted' && <div className="card tint sm"><b>Follow-up check</b>
-                {cur.follow_up_done_at ? <><p>Done on {fmtDate(cur.follow_up_done_at)}.</p>{cur.follow_up_note && <p>{cur.follow_up_note}</p>}</> : <>
-                  <p className="small">See how {pet} is doing in the new home. The Overview page reminds you on this date.</p>
-                  <Field label="Date of the check"><input type="date" value={check} onChange={(e) => setCheck(e.target.value)} /></Field>
-                  <Field label="How is the pet doing? (the adopter can read this)"><textarea value={checkNote} onChange={(e) => setCheckNote(e.target.value)} /></Field>
-                  <div className="row"><button className="btn sm primary" disabled={busy || !checkNote.trim()} onClick={() => run(() => supabase.from('adoption_applications').update({ follow_up_done_at: now(), follow_up_note: checkNote.trim() }).eq('id', cur.id), `Follow-up check done: ${who} and ${pet}`)}>Mark as done</button>
-                    <button className="btn sm" disabled={busy || !check || check === cur.follow_up_at} onClick={() => run(() => supabase.from('adoption_applications').update({ follow_up_at: check }).eq('id', cur.id), `Set follow-up check for ${who} and ${pet} on ${check}`)}>Save date</button></div></>}</div>}
+              {cur.outcome === 'Adopted' && <div className="card tint sm"><b>{tr('Follow-up check')}</b>
+                {cur.follow_up_done_at ? <><p>{tr('Done on {a}.', { a: fmtDate(cur.follow_up_done_at) })}</p>{cur.follow_up_note && <p>{cur.follow_up_note}</p>}</> : <>
+                  <p className="small">{tr('See how {a} is doing in the new home. The Overview page reminds you on this date.', { a: pet })}</p>
+                  <Field label={tr('Date of the check')}><input type="date" value={check} onChange={(e) => setCheck(e.target.value)} /></Field>
+                  <Field label={tr('How is the pet doing? (the adopter can read this)')}><textarea value={checkNote} onChange={(e) => setCheckNote(e.target.value)} /></Field>
+                  <div className="row"><button className="btn sm primary" disabled={busy || !checkNote.trim()} onClick={() => run(() => supabase.from('adoption_applications').update({ follow_up_done_at: now(), follow_up_note: checkNote.trim() }).eq('id', cur.id), `Follow-up check done: ${who} and ${pet}`)}>{tr('Mark as done')}</button>
+                    <button className="btn sm" disabled={busy || !check || check === cur.follow_up_at} onClick={() => run(() => supabase.from('adoption_applications').update({ follow_up_at: check }).eq('id', cur.id), `Set follow-up check for ${who} and ${pet} on ${check}`)}>{tr('Save date')}</button></div></>}</div>}
               <Err error={error} />
-              {waiting && <p className="small">Finish the follow-up check before you move this to the archive.</p>}
-              <button className="btn sm" style={{ alignSelf: 'flex-start' }} disabled={busy || waiting} onClick={() => run(save({ archived_at: now() }), `Archived application: ${who} for ${pet}`, { close: true })}>Move to archive</button>
+              {waiting && <p className="small">{tr('Finish the follow-up check before you move this to the archive.')}</p>}
+              <button className="btn sm" style={{ alignSelf: 'flex-start' }} disabled={busy || waiting} onClick={() => run(save({ archived_at: now() }), `Archived application: ${who} for ${pet}`, { close: true })}>{tr('Move to archive')}</button>
             </>}
 
             <hr />
-            {cur.breakdown ? <><span className="eyebrow">Match score · {cur.match_score}%</span>{Object.entries(cur.breakdown).map(([k, v]) => <div key={k} className="stack" style={{ gap: 4 }}><div className="kv"><span>{labelFor(CRITERIA, k)}</span><b>{v}%</b></div><Bar value={v} /></div>)}</> : <p>No compatibility test on file.</p>}
-            <hr /><h3>Applicant answers</h3>
+            {cur.breakdown ? <><span className="eyebrow">{tr('Match score · {a}%', { a: cur.match_score })}</span>{Object.entries(cur.breakdown).map(([k, v]) => <div key={k} className="stack" style={{ gap: 4 }}><div className="kv"><span>{tr(labelFor(CRITERIA, k))}</span><b>{v}%</b></div><Bar value={v} /></div>)}</> : <p>{tr('No compatibility test on file.')}</p>}
+            <hr /><h3>{tr('Applicant answers')}</h3>
             <Answers rows={Object.entries(cur.answers).map(([k, v]) => [labelFor(APPLY_LABELS, k), cap(v)])} />
           </div>
         )}
       </div>
-      {q && <Modal onClose={() => setAsk(null)}><h2>{q.title}</h2><p>{q.text}</p>{q.warn?.length > 0 && <div className="flags strict"><b>⚠ This application breaks a rule</b><ul>{q.warn.map((x) => <li key={x.text} className="strict">{x.text}</li>)}</ul></div>}<div className="row"><button className={`btn ${q.danger ? 'danger' : 'primary'}`} disabled={busy} onClick={q.act}>{q.yes}</button><button className="btn" onClick={() => setAsk(null)}>Go back</button></div></Modal>}
+      {q && <Modal onClose={() => setAsk(null)}><h2>{tr(q.title)}</h2><p>{tr(q.text)}</p>{q.warn?.length > 0 && <div className="flags strict"><b>⚠ {tr('This application breaks a rule')}</b><ul>{q.warn.map((x) => <li key={x.text} className="strict">{trLine(x.text)}</li>)}</ul></div>}<div className="row"><button className={`btn ${q.danger ? 'danger' : 'primary'}`} disabled={busy} onClick={q.act}>{tr(q.yes)}</button><button className="btn" onClick={() => setAsk(null)}>{tr('Go back')}</button></div></Modal>}
       <Toast text={toast} />
     </>
   );

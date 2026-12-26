@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tr } from '../../i18n';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
 import { appStage, audit, cap, code, fmtDate } from '../../lib';
@@ -35,12 +36,12 @@ export default function Archive() {
   const rows = (data[kind] || []).map((r) => ({ r, ...KINDS[kind].row(r) })).filter((x) => `${x.name} ${x.sub}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <div><span className="eyebrow">Archive</span><h1>Archived records</h1><p>Finished or old records are kept here. Nothing is deleted, and you can bring a record back any time.</p></div>
+      <div><span className="eyebrow">{tr('Archive')}</span><h1>{tr('Archived records')}</h1><p>{tr('Finished or old records are kept here. Nothing is deleted, and you can bring a record back any time.')}</p></div>
       <Chips items={Object.keys(KINDS).map((k) => [k, `${k} ${data[k]?.length ?? 0}`])} value={kind} onChange={setKind} />
       <Err error={error} />
-      <div className="card"><input aria-label="Search the archive" placeholder="Search this list" value={q} onChange={(e) => setQ(e.target.value)} />
-        <div>{rows.map(({ r, name, sub, status, thumb }) => <div className="qrow" key={r.id} style={{ flexWrap: 'wrap' }}>{thumb && <Thumb pet={thumb} />}<div className="grow"><b>{name}</b><p className="small">{sub}</p><p className="small">Archived {fmtDate(r.archived_at)}</p></div><Pill kind={statusKind(status)}>{status}</Pill><button className="btn sm" onClick={() => restore(r)}>Restore</button></div>)}</div>
-        {!rows.length && <p>{q ? 'Nothing matches your search.' : 'Nothing is archived here yet.'}</p>}</div>
+      <div className="card"><input aria-label={tr('Search the archive')} placeholder={tr('Search this list')} value={q} onChange={(e) => setQ(e.target.value)} />
+        <div>{rows.map(({ r, name, sub, status, thumb }) => <div className="qrow" key={r.id} style={{ flexWrap: 'wrap' }}>{thumb && <Thumb pet={thumb} />}<div className="grow"><b>{name}</b><p className="small">{tr(sub)}</p><p className="small">{tr('Archived {a}', { a: fmtDate(r.archived_at) })}</p></div><Pill kind={statusKind(status)}>{tr(status)}</Pill><button className="btn sm" onClick={() => restore(r)}>{tr('Restore')}</button></div>)}</div>
+        {!rows.length && <p>{q ? tr('Nothing matches your search.') : tr('Nothing is archived here yet.')}</p>}</div>
       <Toast text={toast} />
     </>
   );

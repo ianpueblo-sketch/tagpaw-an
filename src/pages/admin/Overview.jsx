@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { tr, trLine } from '../../i18n';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
 import { PIN_COLORS, audit, cap, code, downloadCsv, fmtDate, fmtDay, initials, maybeDuplicate } from '../../lib';
@@ -39,64 +40,64 @@ export default function Overview() {
   const changed = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); load(); };
   async function markDonation(x, status) { await supabase.from('donations').update({ status }).eq('id', x.id); await audit(profile, `${status} donation of ₱${x.amount} from ${x.donor_name || 'anonymous'}`); load(); }
   const today = new Date().toLocaleDateString('en-CA'), due = d.checks.filter((x) => x.follow_up_at <= today);
-  const Stat = ({ icon, n, l, s }) => <div className="statcard"><span className="ic"><Icon name={icon} size={18} /></span><div className="n">{n}</div><div><div className="l">{l}</div><small>{s}</small></div></div>;
-  const Pop = ({ label, n, max }) => <div className="stack" style={{ gap: 6 }}><div className="kv"><span>{label}</span><b>{n}</b></div><div className="bar"><i style={{ width: `${max ? Math.max(3, n / max * 100) : 0}%` }} /></div></div>;
+  const Stat = ({ icon, n, l, s }) => <div className="statcard"><span className="ic"><Icon name={icon} size={18} /></span><div className="n">{n}</div><div><div className="l">{tr(l)}</div><small>{tr(s)}</small></div></div>;
+  const Pop = ({ label, n, max }) => <div className="stack" style={{ gap: 6 }}><div className="kv"><span>{tr(label)}</span><b>{n}</b></div><div className="bar"><i style={{ width: `${max ? Math.max(3, n / max * 100) : 0}%` }} /></div></div>;
 
   return (
     <>
       <div className="pagehead">
-        <div className="greetrow"><div><span className="eyebrow">Shelter operations</span><h1>{greet()}, {first}.</h1><p className="sub">The map and your pending-work queue come first. Here is what needs attention today.</p></div><GreetPet /></div>
-        <div className="row"><button className="btn" onClick={() => downloadCsv('open-incidents.csv', open.map((r) => ({ code: code(r.id), animal: r.animal_type, condition: r.condition, barangay: r.barangay, status: r.status, reported: r.created_at })))}>Export CSV <Icon name="download" size={14} /></button>
-          <Link className="btn primary" to="/admin/pets">Add intake record <Icon name="plus" size={14} /></Link></div>
+        <div className="greetrow"><div><span className="eyebrow">{tr('Shelter operations')}</span><h1>{tr(greet())}, {first}.</h1><p className="sub">{tr('The map and your pending-work queue come first. Here is what needs attention today.')}</p></div><GreetPet /></div>
+        <div className="row"><button className="btn" onClick={() => downloadCsv('open-incidents.csv', open.map((r) => ({ code: code(r.id), animal: r.animal_type, condition: r.condition, barangay: r.barangay, status: r.status, reported: r.created_at })))}>{tr('Export CSV')} <Icon name="download" size={14} /></button>
+          <Link className="btn primary" to="/admin/pets">{tr('Add intake record')} <Icon name="plus" size={14} /></Link></div>
       </div>
       <div className="grid g4">
-        <Stat icon="pin" n={open.length} l="Open incidents" s={`${awaiting.length} to verify`} />
-        <Stat icon="paw" n={inCare.length} l="Pets in care" s={`${dogs} dogs · ${cats} cats`} />
-        <Stat icon="clipboard" n={d.apps.length} l="Adoption reviews" s="awaiting a decision" />
-        <Stat icon="wallet" n={d.donations.length} l="Donations to verify" s="pending entries" />
+        <Stat icon="pin" n={open.length} l={tr('Open incidents')} s={tr('{a} to verify', { a: awaiting.length })} />
+        <Stat icon="paw" n={inCare.length} l={tr('Pets in care')} s={tr('{a} dogs · {b} cats', { a: dogs, b: cats })} />
+        <Stat icon="clipboard" n={d.apps.length} l={tr('Adoption reviews')} s={tr('awaiting a decision')} />
+        <Stat icon="wallet" n={d.donations.length} l={tr('Donations to verify')} s={tr('pending entries')} />
       </div>
 
       <div className="main2">
         <div className="stack" style={{ gap: 22 }}>
           <div className="card">
-            <div className="row between"><div><h3>Rescue hotspot map</h3><p className="small">{open.length} open incidents · General Santos City</p></div><Link className="small" to="/admin/map"><b>Open full map ↗</b></Link></div>
+            <div className="row between"><div><h3>{tr('Rescue hotspot map')}</h3><p className="small">{tr('{a} open incidents · General Santos City', { a: open.length })}</p></div><Link className="small" to="/admin/map"><b>{tr('Open full map')} ↗</b></Link></div>
             <IncidentMap reports={open} onPick={setOpen1} height={340} />
-            <div className="legend"><b style={{ fontSize: 'calc(12.5px*var(--fs))', letterSpacing: '.1em' }}>PIN KEY</b>{['Reported', 'Verified', 'Dispatched', 'Pending', 'Ongoing', 'Rescued'].map((s) => <span key={s}><i style={{ background: PIN_COLORS[s] }} />{s}</span>)}</div>
+            <div className="legend"><b style={{ fontSize: 'calc(12.5px*var(--fs))', letterSpacing: '.1em' }}>{tr('PIN KEY')}</b>{['Reported', 'Verified', 'Dispatched', 'Pending', 'Ongoing', 'Rescued'].map((s) => <span key={s}><i style={{ background: PIN_COLORS[s] }} />{tr(s)}</span>)}</div>
           </div>
           <div className="card">
-            <div className="row between"><div><h3>Pending-work queue</h3><p className="small">Every pin has a text row here, so the list works without the map.</p></div><Link className="small" to="/admin/map"><b>View all {open.length} incidents ↗</b></Link></div>
+            <div className="row between"><div><h3>{tr('Pending-work queue')}</h3><p className="small">{tr('Every pin has a text row here, so the list works without the map.')}</p></div><Link className="small" to="/admin/map"><b>{tr('View all {a} incidents ↗', { a: open.length })}</b></Link></div>
             {open.slice(0, 6).map((r) => (
               <div className="qrow" key={r.id}><Thumb pet={{ photo_url: r.photo_url, species: r.animal_type }} size={44} />
-                <div className="grow"><b>{r.animal_type} · Brgy. {r.barangay}</b><p className="small">{code(r.id)} · Reported {fmtDate(r.created_at)}</p></div>
-                {maybeDuplicate(r) && <Pill kind="warn">Possible duplicate</Pill>}
-                <Pill kind={r.condition === 'Injured' ? 'red' : r.condition === 'Distressed' ? 'warn' : 'gray'}>{r.condition}</Pill>
-                <Pill kind={statusKind(r.status)}>{r.status}</Pill>
-                <button className="btn sm primary" onClick={() => setOpen1(r)}>{r.status === 'Reported' ? 'Review' : 'View'}</button>
+                <div className="grow"><b>{tr('{a} · Brgy. {b}', { a: tr(r.animal_type), b: r.barangay })}</b><p className="small">{tr('{a} · Reported {b}', { a: code(r.id), b: fmtDate(r.created_at) })}</p></div>
+                {maybeDuplicate(r) && <Pill kind="warn">{tr('Possible duplicate')}</Pill>}
+                <Pill kind={r.condition === 'Injured' ? 'red' : r.condition === 'Distressed' ? 'warn' : 'gray'}>{tr(r.condition)}</Pill>
+                <Pill kind={statusKind(r.status)}>{tr(r.status)}</Pill>
+                <button className="btn sm primary" onClick={() => setOpen1(r)}>{r.status === 'Reported' ? tr('Review') : tr('View')}</button>
               </div>))}
-            {!open.length && <p>No open incidents.</p>}
+            {!open.length && <p>{tr('No open incidents.')}</p>}
           </div>
           <div className="card">
-            <div className="row between"><div><h3>Adoption review queue</h3><p className="small">Match scores support the decision. Approval stays with AHFPG staff.</p></div><Link className="small" to="/admin/adoptions"><b>Open all applications ↗</b></Link></div>
-            {d.apps.slice(0, 3).map((a) => <div className="qrow" key={a.id}><span className="avatar">{initials(a.profiles?.full_name)}</span><div className="grow"><b>{a.pets?.name} · {a.profiles?.full_name}</b><p className="small">Submitted {fmtDate(a.created_at)}</p></div>{a.match_score != null && <div style={{ textAlign: 'right' }}><b style={{ color: 'var(--blue)', fontSize: 18 }}>{a.match_score}%</b><p className="small">match</p></div>}<Link className="btn sm" to="/admin/adoptions">Review</Link></div>)}
-            {!d.apps.length && <p>No applications waiting.</p>}
+            <div className="row between"><div><h3>{tr('Adoption review queue')}</h3><p className="small">{tr('Match scores support the decision. Approval stays with AHFPG staff.')}</p></div><Link className="small" to="/admin/adoptions"><b>{tr('Open all applications')} ↗</b></Link></div>
+            {d.apps.slice(0, 3).map((a) => <div className="qrow" key={a.id}><span className="avatar">{initials(a.profiles?.full_name)}</span><div className="grow"><b>{a.pets?.name} · {a.profiles?.full_name}</b><p className="small">{tr('Submitted {a}', { a: fmtDate(a.created_at) })}</p></div>{a.match_score != null && <div style={{ textAlign: 'right' }}><b style={{ color: 'var(--blue)', fontSize: 18 }}>{a.match_score}%</b><p className="small">{tr('match')}</p></div>}<Link className="btn sm" to="/admin/adoptions">{tr('Review')}</Link></div>)}
+            {!d.apps.length && <p>{tr('No applications waiting.')}</p>}
           </div>
           <div className="card">
-            <div className="row between"><div><h3>Volunteer application queue</h3><p className="small">Field rescue volunteers get dispatches once approved.</p></div><Link className="small" to="/admin/volunteers"><b>Open all volunteers ↗</b></Link></div>
-            {d.vols.slice(0, 3).map((v) => <div className="qrow" key={v.id}><span className="avatar">{initials(v.profiles?.full_name)}</span><div className="grow"><b>{v.profiles?.full_name}</b><p className="small">Submitted {fmtDate(v.created_at)} · {v.answers?.roles}</p></div><Link className="btn sm" to="/admin/volunteers">Review</Link></div>)}
-            {!d.vols.length && <p>No volunteer applications waiting.</p>}
+            <div className="row between"><div><h3>{tr('Volunteer application queue')}</h3><p className="small">{tr('Field rescue volunteers get dispatches once approved.')}</p></div><Link className="small" to="/admin/volunteers"><b>{tr('Open all volunteers')} ↗</b></Link></div>
+            {d.vols.slice(0, 3).map((v) => <div className="qrow" key={v.id}><span className="avatar">{initials(v.profiles?.full_name)}</span><div className="grow"><b>{v.profiles?.full_name}</b><p className="small">{tr('Submitted {a} · {b}', { a: fmtDate(v.created_at), b: tr(v.answers?.roles) })}</p></div><Link className="btn sm" to="/admin/volunteers">{tr('Review')}</Link></div>)}
+            {!d.vols.length && <p>{tr('No volunteer applications waiting.')}</p>}
           </div>
         </div>
 
         <div className="stack" style={{ gap: 22 }}>
-          <div className="card"><h3>Shelter population</h3><p className="small">{inCare.length} animals in care</p><Pop label="Dogs" n={dogs} max={Math.max(dogs, cats, 1)} /><Pop label="Cats" n={cats} max={Math.max(dogs, cats, 1)} /></div>
-          <div className="card"><h3>Follow-up checks</h3><p className="small">{due.length ? `${due.length} due now. Ask how the adopted pet is doing.` : 'Nothing is due today.'}</p>
-            {d.checks.slice(0, 4).map((x) => <Link className="qrow" key={x.id} to={`/admin/adoptions?open=${x.id}`} style={{ color: 'inherit' }}><Thumb pet={x.pets} size={44} /><div className="grow"><b>{x.pets?.name} · {cap(x.profiles?.full_name)}</b><p className="small">{fmtDay(x.follow_up_at)}</p></div><Pill kind={x.follow_up_at <= today ? 'red' : 'gray'}>{x.follow_up_at < today ? 'Overdue' : x.follow_up_at === today ? 'Due today' : 'Coming up'}</Pill></Link>)}</div>
-          <div className="card"><h3>Donation ledger</h3><p className="small">{d.donations.length} entries waiting for verification</p>
-            {d.donations.slice(0, 3).map((x) => <div className="card tint sm" key={x.id} style={{ gap: 8 }}><div className="row between"><b>₱{x.amount} · {x.method}</b><Pill kind="warn">Pending</Pill></div><p className="small">{x.donor_name || 'Anonymous'} · {fmtDate(x.created_at)}</p><div className="row" style={{ gap: 8 }}><button className="btn sm primary" style={{ flex: 1 }} onClick={() => markDonation(x, 'Verified')}>Verify</button><button className="btn sm" style={{ flex: 1 }} onClick={() => markDonation(x, 'Rejected')}>Reject</button></div></div>)}
-            {!d.donations.length && <p>Nothing to verify.</p>}</div>
-          <div className="card"><div className="row between"><h3>Audit trail</h3><Link className="small" to="/admin/audit"><b>Open log ↗</b></Link></div><p className="small">Every action is logged</p>
-            {d.audit.map((a) => <div className="qrow" key={a.id}><span className="ic"><Icon name="shield" size={16} /></span><div className="grow"><b>{a.action}</b><p className="small">{a.actor_name} · {fmtDate(a.created_at)}</p></div></div>)}
-            {!d.audit.length && <p>No entries yet.</p>}</div>
+          <div className="card"><h3>{tr('Shelter population')}</h3><p className="small">{tr('{a} animals in care', { a: inCare.length })}</p><Pop label={tr('Dogs')} n={dogs} max={Math.max(dogs, cats, 1)} /><Pop label={tr('Cats')} n={cats} max={Math.max(dogs, cats, 1)} /></div>
+          <div className="card"><h3>{tr('Follow-up checks')}</h3><p className="small">{due.length ? tr('{a} due now. Ask how the adopted pet is doing.', { a: due.length }) : tr('Nothing is due today.')}</p>
+            {d.checks.slice(0, 4).map((x) => <Link className="qrow" key={x.id} to={`/admin/adoptions?open=${x.id}`} style={{ color: 'inherit' }}><Thumb pet={x.pets} size={44} /><div className="grow"><b>{x.pets?.name} · {cap(x.profiles?.full_name)}</b><p className="small">{fmtDay(x.follow_up_at)}</p></div><Pill kind={x.follow_up_at <= today ? 'red' : 'gray'}>{x.follow_up_at < today ? tr('Overdue') : x.follow_up_at === today ? tr('Due today') : tr('Coming up')}</Pill></Link>)}</div>
+          <div className="card"><h3>{tr('Donation ledger')}</h3><p className="small">{tr('{a} entries waiting for verification', { a: d.donations.length })}</p>
+            {d.donations.slice(0, 3).map((x) => <div className="card tint sm" key={x.id} style={{ gap: 8 }}><div className="row between"><b>₱{x.amount} · {tr(x.method)}</b><Pill kind="warn">{tr('Pending')}</Pill></div><p className="small">{x.donor_name || tr('Anonymous')} · {fmtDate(x.created_at)}</p><div className="row" style={{ gap: 8 }}><button className="btn sm primary" style={{ flex: 1 }} onClick={() => markDonation(x, 'Verified')}>{tr('Verify')}</button><button className="btn sm" style={{ flex: 1 }} onClick={() => markDonation(x, 'Rejected')}>{tr('Reject')}</button></div></div>)}
+            {!d.donations.length && <p>{tr('Nothing to verify.')}</p>}</div>
+          <div className="card"><div className="row between"><h3>{tr('Audit trail')}</h3><Link className="small" to="/admin/audit"><b>{tr('Open log')} ↗</b></Link></div><p className="small">{tr('Every action is logged')}</p>
+            {d.audit.map((a) => <div className="qrow" key={a.id}><span className="ic"><Icon name="shield" size={16} /></span><div className="grow"><b>{trLine(a.action)}</b><p className="small">{a.actor_name} · {fmtDate(a.created_at)}</p></div></div>)}
+            {!d.audit.length && <p>{tr('No entries yet.')}</p>}</div>
         </div>
       </div>
 

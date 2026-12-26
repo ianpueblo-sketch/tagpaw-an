@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { BigText } from '../i18n';
+import { BigText, LanguageMenu, tr } from '../i18n';
 import { useAuth } from '../auth';
 import { supabase } from '../supabase';
 import { initials } from '../lib';
@@ -64,37 +64,39 @@ export default function AppFrame() {
   return (
     <div className="appframe">
       <header className="topbar">
-        <button className="iconbtn burger2" onClick={() => setOpen(!open)} aria-label="Menu"><Icon name="menu" /></button>
+        <button className="iconbtn burger2" onClick={() => setOpen(!open)} aria-label={tr('Menu')}><Icon name="menu" /></button>
         <Link to="/"><Logo /></Link>
-        <div className="loc"><Icon name="pin" size={14} />A Heart for Paws Gensan</div>
+        <div className="loc"><Icon name="pin" size={14} />{tr('A Heart for Paws Gensan')}</div>
+        <LanguageMenu />
         <div className="who">
           <span className="avatar round">{initials(profile?.full_name)}</span>
-          <div className="whotext"><b>{profile?.full_name || 'Account'}</b><span>{ROLE_LABEL[role]}</span></div>
-          <button className="btn sm" onClick={async () => { await signOut(); nav('/'); }}><Icon name="logout" size={14} /><span className="hide-sm">Log Out</span></button>
+          <div className="whotext"><b>{profile?.full_name || tr('Account')}</b><span>{tr(ROLE_LABEL[role])}</span></div>
+          <button className="btn sm" onClick={async () => { await signOut(); nav('/'); }}><Icon name="logout" size={14} /><span className="hide-sm">{tr('Log Out')}</span></button>
         </div>
       </header>
       <div className="shell2">
         <aside className={`sidenav ${open ? 'open' : ''}`}>
+          <LanguageMenu />
           {groups.map((g) => (
             <div key={g.title} className="navgroup">
-              <div className="navtitle">{g.title}</div>
+              <div className="navtitle">{tr(g.title)}</div>
               {g.items.map((i) => (
                 <NavLink key={i.label} to={i.to} end={i.end} className="navitem" onClick={() => setOpen(false)}>
-                  <Icon name={i.icon} size={16} /><span>{i.label}</span>{i.count > 0 && <em>{i.count}</em>}
+                  <Icon name={i.icon} size={16} /><span>{tr(i.label)}</span>{i.count > 0 && <em>{i.count}</em>}
                 </NavLink>
               ))}
             </div>
           ))}
           <div className="navgroup"><hr />
-            <Link to="/" className="navitem"><Icon name="paw" size={16} /><span>{role === 'admin' ? 'Public site' : 'Find a pet'}</span><Icon name="up" size={12} /></Link>
+            <Link to="/" className="navitem"><Icon name="paw" size={16} /><span>{role === 'admin' ? tr('Public site') : tr('Find a pet')}</span><Icon name="up" size={12} /></Link>
             <BigText />
           </div>
-          {role !== 'admin' && <div className="helpbox"><Icon name="heart" size={18} /><b>We're here to help.</b><p>Questions about adopting or a report you shared? Reach out to the shelter.</p></div>}
+          {role !== 'admin' && <div className="helpbox"><Icon name="heart" size={18} /><b>{tr('We\'re here to help.')}</b><p>{tr('Questions about adopting or a report you shared? Reach out to the shelter.')}</p></div>}
         </aside>
         {open && <div className="scrim" onClick={() => setOpen(false)} />}
         <main className="app-main"><Outlet context={{ first }} /></main>
       </div>
-      <footer className="appfoot"><span>For the love of paws. For a kinder community.</span><span>Privacy &amp; terms</span></footer>
+      <footer className="appfoot"><span>{tr('For the love of paws. For a kinder community.')}</span><span>{tr('Privacy & terms')}</span></footer>
     </div>
   );
 }

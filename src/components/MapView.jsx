@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import iconRetinaUrl from 'leaflet/dist/images/marker-icon-2x.png';
 import iconUrl from 'leaflet/dist/images/marker-icon.png';
 import shadowUrl from 'leaflet/dist/images/marker-shadow.png';
+import { tr } from '../i18n';
 import { GENSAN, PIN_COLORS, code } from '../lib';
 
 delete L.Icon.Default.prototype._getIconUrl;
@@ -19,7 +20,7 @@ export function IncidentMap({ reports, onPick, height }) {
         <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         {pts.map((r) => (
           <CircleMarker key={r.id} center={[r.lat, r.lng]} radius={9} pathOptions={{ color: '#fff', weight: 3, fillColor: PIN_COLORS[r.status], fillOpacity: 1 }} eventHandlers={onPick ? { click: () => onPick(r) } : undefined}>
-            {!onPick && <Popup><b>{code(r.id)}</b><br />{r.animal_type} · {r.condition}<br />{r.status}</Popup>}
+            {!onPick && <Popup><b>{code(r.id)}</b><br />{tr(r.animal_type)} · {tr(r.condition)}<br />{tr(r.status)}</Popup>}
           </CircleMarker>
         ))}
       </MapContainer>

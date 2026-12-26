@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { tr } from '../../i18n';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
 import { PET_STATUSES, audit, uploadPhoto } from '../../lib';
@@ -58,7 +59,7 @@ export default function ManagePets() {
     } catch (er) { setError(er); } finally { setBusy(false); }
   }
   async function archive() {
-    if (!window.confirm(`Move ${edit.name} to the archive? Visitors will no longer see this pet. You can restore it later.`)) return;
+    if (!window.confirm(tr('Move {a} to the archive? Visitors will no longer see this pet. You can restore it later.', { a: edit.name }))) return;
     const { error } = await supabase.from('pets').update({ archived_at: new Date().toISOString() }).eq('id', edit.id);
     if (error) return setError(error);
     await audit(profile, `Archived pet ${edit.name}`); say(`${edit.name} is in the archive`); setEdit(null); load();
@@ -69,51 +70,51 @@ export default function ManagePets() {
   const set = (k) => (v) => setEdit({ ...edit, [k]: v });
   return (
     <>
-      <div className="row between"><div><span className="eyebrow">Manage pet information</span><h1>Pets and medical records</h1></div><button className="btn primary" onClick={() => pick({ ...BLANK })}>Add pet +</button></div>
-      <div className="row"><input className="petsearch" type="search" aria-label="Search pets by name" placeholder="Search by name" value={q} onChange={(e) => setQ(e.target.value)} /><Seg items={['All', 'Dogs', 'Cats']} value={sp} onChange={setSp} /></div>
+      <div className="row between"><div><span className="eyebrow">{tr('Manage pet information')}</span><h1>{tr('Pets and medical records')}</h1></div><button className="btn primary" onClick={() => pick({ ...BLANK })}>{tr('Add pet')} +</button></div>
+      <div className="row"><input className="petsearch" type="search" aria-label={tr('Search pets by name')} placeholder={tr('Search by name')} value={q} onChange={(e) => setQ(e.target.value)} /><Seg items={['All', 'Dogs', 'Cats']} value={sp} onChange={setSp} /></div>
       <Chips items={['All', ...PET_STATUSES].map((s) => [s, `${s} ${s === 'All' ? found.length : found.filter((p) => p.status === s).length}`])} value={filter} onChange={setFilter} />
       <div className="split">
-        <div className="card"><h3>Pet records ({shown.length})</h3>
-          <div>{shown.map((p) => <button className={`item ${edit?.id === p.id ? 'on' : ''}`} key={p.id} onClick={() => pick(p)}><Thumb pet={p} /><span className="grow"><b>{p.name}</b><p className="small">{p.species} · {p.age_years ?? '?'} yr · {p.sex || 'Unknown sex'}{!p.photo_url && ' · no photo yet'}</p></span><Pill kind={statusKind(p.status)}>{p.status}</Pill></button>)}</div>
-          {!shown.length && <p>{q || sp !== 'All' || filter !== 'All' ? 'No pet matches your search.' : 'No pets yet. Select Add pet to start.'}</p>}</div>
+        <div className="card"><h3>{tr('Pet records ({a})', { a: shown.length })}</h3>
+          <div>{shown.map((p) => <button className={`item ${edit?.id === p.id ? 'on' : ''}`} key={p.id} onClick={() => pick(p)}><Thumb pet={p} /><span className="grow"><b>{p.name}</b><p className="small">{tr('{a} · {b} yr · {c}', { a: tr(p.species), b: p.age_years ?? '?', c: tr(p.sex) || tr('Unknown sex') })}{!p.photo_url && tr(' · no photo yet')}</p></span><Pill kind={statusKind(p.status)}>{tr(p.status)}</Pill></button>)}</div>
+          {!shown.length && <p>{q || sp !== 'All' || filter !== 'All' ? tr('No pet matches your search.') : tr('No pets yet. Select Add pet to start.')}</p>}</div>
         {edit && (
           <form className="card petform" onSubmit={save} noValidate ref={formRef}>
-            <h3>{edit.id ? `Edit · ${edit.name}` : 'New pet'}</h3>
+            <h3>{edit.id ? tr('Edit · {a}', { a: edit.name }) : tr('New pet')}</h3>
             <div className="tabs" role="tablist">{TABS.map((x) => <button type="button" role="tab" key={x} aria-selected={tab === x} className={tab === x ? 'on' : ''} onClick={() => setTab(x)}>{x}</button>)}</div>
             <div className="petbody" key={tab}>
             {tab === 'Details' && <>
-            <Group label="Photo" hint="This is how visitors see it."><div className="photobox"><PetPhoto big pet={{ ...edit, photo_url: preview || edit.photo_url }} /></div>
+            <Group label={tr('Photo')} hint={tr('This is how visitors see it.')}><div className="photobox"><PetPhoto big pet={{ ...edit, photo_url: preview || edit.photo_url }} /></div>
               <div className="row" style={{ gap: 8 }}>
-                <label className="btn sm primary filebtn">{preview || edit.photo_url ? 'Change photo' : 'Add photo'}<input type="file" accept="image/*" onChange={(e) => { if (e.target.files[0]) setCrop(e.target.files[0]); e.target.value = ''; }} /></label>
-                {(file || edit.photo_url) && <button type="button" className="btn sm" onClick={() => setCrop(file || edit.photo_url)}>Crop photo</button>}
-                {(file || edit.photo_url) && <button type="button" className="btn sm danger" onClick={() => { setFile(null); setPreview(null); set('photo_url')(null); }}>Remove</button>}
-              </div>{file && <small className="hint">New photo ready. Select Save changes to publish it.</small>}</Group>
-            <Field label="Name"><input required value={edit.name} onChange={(e) => set('name')(e.target.value)} /></Field>
-            <Group label="Species (cat or dog only)"><Chips items={['Dog', 'Cat']} value={edit.species} onChange={set('species')} /></Group>
-            <Field label="Age in years"><input type="number" step="0.5" value={edit.age_years ?? ''} onChange={(e) => set('age_years')(e.target.value)} /></Field>
-            <Group label="Sex"><Chips items={['Female', 'Male']} value={edit.sex} onChange={set('sex')} /></Group>
-            <Group label="Size"><Chips items={['Small', 'Medium', 'Large']} value={edit.size} onChange={set('size')} /></Group>
-            <Group label="Status"><Chips items={PET_STATUSES} value={edit.status} onChange={set('status')} /></Group>
-            <Field label="Story"><textarea value={edit.story || ''} onChange={(e) => set('story')(e.target.value)} /></Field>
-            {edit.id && <button type="button" className="btn sm danger" style={{ alignSelf: 'flex-start' }} onClick={archive}>Move to archive</button>}
+                <label className="btn sm primary filebtn">{preview || edit.photo_url ? tr('Change photo') : tr('Add photo')}<input type="file" accept="image/*" onChange={(e) => { if (e.target.files[0]) setCrop(e.target.files[0]); e.target.value = ''; }} /></label>
+                {(file || edit.photo_url) && <button type="button" className="btn sm" onClick={() => setCrop(file || edit.photo_url)}>{tr('Crop photo')}</button>}
+                {(file || edit.photo_url) && <button type="button" className="btn sm danger" onClick={() => { setFile(null); setPreview(null); set('photo_url')(null); }}>{tr('Remove')}</button>}
+              </div>{file && <small className="hint">{tr('New photo ready. Select Save changes to publish it.')}</small>}</Group>
+            <Field label={tr('Name')}><input required value={edit.name} onChange={(e) => set('name')(e.target.value)} /></Field>
+            <Group label={tr('Species (cat or dog only)')}><Chips items={['Dog', 'Cat']} value={edit.species} onChange={set('species')} /></Group>
+            <Field label={tr('Age in years')}><input type="number" step="0.5" value={edit.age_years ?? ''} onChange={(e) => set('age_years')(e.target.value)} /></Field>
+            <Group label={tr('Sex')}><Chips items={['Female', 'Male']} value={edit.sex} onChange={set('sex')} /></Group>
+            <Group label={tr('Size')}><Chips items={['Small', 'Medium', 'Large']} value={edit.size} onChange={set('size')} /></Group>
+            <Group label={tr('Status')}><Chips items={PET_STATUSES} value={edit.status} onChange={set('status')} /></Group>
+            <Field label={tr('Story')}><textarea value={edit.story || ''} onChange={(e) => set('story')(e.target.value)} /></Field>
+            {edit.id && <button type="button" className="btn sm danger" style={{ alignSelf: 'flex-start' }} onClick={archive}>{tr('Move to archive')}</button>}
             </>}
             {tab === 'Characteristics' && <>
-            <p className="small">These answers decide how well this pet matches in the quiz. Choose Unknown if you are not sure yet.</p>
-            <Group label="Energy"><Chips items={[[1, 'Calm'], [2, 'Moderate'], [3, 'Very active'], U]} value={edit.energy ?? null} onChange={set('energy')} /></Group>
-            <Group label="Good with other pets"><Chips items={[[true, 'Yes'], [false, 'No'], U]} value={edit.good_with_pets ?? null} onChange={set('good_with_pets')} /></Group>
-            <Group label="Good with young children"><Chips items={[[true, 'Yes'], [false, 'No'], U]} value={edit.good_with_kids ?? null} onChange={set('good_with_kids')} /></Group>
-            <Group label="Care needs (food, grooming, vet)"><Chips items={[[1, 'Basic'], [2, 'Steady'], [3, 'Extra'], U]} value={edit.care_level ?? null} onChange={set('care_level')} /></Group>
-            <Field label="Temperament and care notes"><textarea value={edit.temperament || ''} onChange={(e) => set('temperament')(e.target.value)} /></Field>
+            <p className="small">{tr('These answers decide how well this pet matches in the quiz. Choose Unknown if you are not sure yet.')}</p>
+            <Group label={tr('Energy')}><Chips items={[[1, 'Calm'], [2, 'Moderate'], [3, 'Very active'], U]} value={edit.energy ?? null} onChange={set('energy')} /></Group>
+            <Group label={tr('Good with other pets')}><Chips items={[[true, 'Yes'], [false, 'No'], U]} value={edit.good_with_pets ?? null} onChange={set('good_with_pets')} /></Group>
+            <Group label={tr('Good with young children')}><Chips items={[[true, 'Yes'], [false, 'No'], U]} value={edit.good_with_kids ?? null} onChange={set('good_with_kids')} /></Group>
+            <Group label={tr('Care needs (food, grooming, vet)')}><Chips items={[[1, 'Basic'], [2, 'Steady'], [3, 'Extra'], U]} value={edit.care_level ?? null} onChange={set('care_level')} /></Group>
+            <Field label={tr('Temperament and care notes')}><textarea value={edit.temperament || ''} onChange={(e) => set('temperament')(e.target.value)} /></Field>
             </>}
             {tab === 'Medical record' && <>
-            <p className="small">Only shelter administrators can see this.</p>
-            <Field label="Last vaccination"><input value={med.vaccination || ''} onChange={(e) => setMed({ ...med, vaccination: e.target.value })} /></Field>
-            <Field label="Medical notes"><textarea value={med.notes || ''} onChange={(e) => setMed({ ...med, notes: e.target.value })} /></Field>
+            <p className="small">{tr('Only shelter administrators can see this.')}</p>
+            <Field label={tr('Last vaccination')}><input value={med.vaccination || ''} onChange={(e) => setMed({ ...med, vaccination: e.target.value })} /></Field>
+            <Field label={tr('Medical notes')}><textarea value={med.notes || ''} onChange={(e) => setMed({ ...med, notes: e.target.value })} /></Field>
             </>}
             </div>
             <div className="petfoot">
             <Err error={error} />
-            <div className="row"><button className="btn primary" disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button><button type="button" className="btn" onClick={() => setEdit(null)}>Close</button></div>
+            <div className="row"><button className="btn primary" disabled={busy}>{busy ? tr('Saving…') : tr('Save changes')}</button><button type="button" className="btn" onClick={() => setEdit(null)}>{tr('Close')}</button></div>
             </div>
           </form>
         )}

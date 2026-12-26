@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { tr } from '../../i18n';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
 import { DEFAULT_WEIGHTS, audit, downloadCsv, fmtDate, initials } from '../../lib';
@@ -40,21 +41,21 @@ export default function UsersSettings() {
   }
   return (
     <>
-      <div className="row between"><div><span className="eyebrow">Manage user accounts and system settings</span><h1>Users and settings</h1></div>
-        <button className="btn" onClick={() => downloadCsv('users.csv', users.map((u) => ({ name: u.full_name, role: u.role, active: u.active, joined: u.created_at })))}>Export reports</button></div>
+      <div className="row between"><div><span className="eyebrow">{tr('Manage user accounts and system settings')}</span><h1>{tr('Users and settings')}</h1></div>
+        <button className="btn" onClick={() => downloadCsv('users.csv', users.map((u) => ({ name: u.full_name, role: u.role, active: u.active, joined: u.created_at })))}>{tr('Export reports')}</button></div>
       <div className="split">
-        <div className="card scroll"><h3>User accounts</h3><table className="table"><tbody>
-          {users.map((u) => <tr key={u.id}><td><span className="avatar">{initials(u.full_name)}</span></td><td><b>{u.full_name || '(no name)'}</b><p className="small">{fmtDate(u.created_at)}</p></td>
+        <div className="card scroll"><h3>{tr('User accounts')}</h3><table className="table"><tbody>
+          {users.map((u) => <tr key={u.id}><td><span className="avatar">{initials(u.full_name)}</span></td><td><b>{u.full_name || tr('(no name)')}</b><p className="small">{fmtDate(u.created_at)}</p></td>
             <td><Chips items={ROLES} value={u.role} onChange={(r) => setRole(u, r)} /></td>
-            <td><Pill kind={u.active ? 'green' : 'gray'}>{u.active ? 'Active' : 'Deactivated'}</Pill></td><td><button className="btn sm" onClick={() => toggleActive(u)}>{u.active ? 'Deactivate' : 'Reactivate'}</button></td></tr>)}
+            <td><Pill kind={u.active ? 'green' : 'gray'}>{u.active ? tr('Active') : tr('Deactivated')}</Pill></td><td><button className="btn sm" onClick={() => toggleActive(u)}>{u.active ? tr('Deactivate') : tr('Reactivate')}</button></td></tr>)}
         </tbody></table></div>
-        <div className="card"><h3>System settings</h3>
-          <div className="row between"><span>Donations module</span><Toggle on={flags.donations} onChange={(v) => setFlags({ ...flags, donations: v })} /></div>
-          {rule && <><hr /><span className="eyebrow">Possible duplicate reports</span><p className="small">A new report is flagged when it is for the same kind of animal as an open report, within this distance and time. You decide if it really is the same animal.</p>
-            <div className="formgrid"><Field label="Distance (meters)"><input type="number" min="1" value={rule.meters} onChange={(e) => setRule({ ...rule, meters: e.target.value })} /></Field><Field label="Time (hours)"><input type="number" min="1" value={rule.hours} onChange={(e) => setRule({ ...rule, hours: e.target.value })} /></Field></div></>}
-          <hr /><span className="eyebrow">Matching weights</span><p className="small">Relative importance when scoring a pet against a quiz. They are normalised, so they do not have to total 100.</p>
-          {Object.keys(WLABEL).map((k) => <Field key={k} label={`${WLABEL[k]}: ${weights[k]}`}><input type="range" min="0" max="50" value={weights[k] ?? 0} onChange={(e) => setWeights({ ...weights, [k]: Number(e.target.value) })} /></Field>)}
-          <button className="btn primary" onClick={saveSettings}>Save settings</button>
+        <div className="card"><h3>{tr('System settings')}</h3>
+          <div className="row between"><span>{tr('Donations module')}</span><Toggle on={flags.donations} onChange={(v) => setFlags({ ...flags, donations: v })} /></div>
+          {rule && <><hr /><span className="eyebrow">{tr('Possible duplicate reports')}</span><p className="small">{tr('A new report is flagged when it is for the same kind of animal as an open report, within this distance and time. You decide if it really is the same animal.')}</p>
+            <div className="formgrid"><Field label={tr('Distance (meters)')}><input type="number" min="1" value={rule.meters} onChange={(e) => setRule({ ...rule, meters: e.target.value })} /></Field><Field label={tr('Time (hours)')}><input type="number" min="1" value={rule.hours} onChange={(e) => setRule({ ...rule, hours: e.target.value })} /></Field></div></>}
+          <hr /><span className="eyebrow">{tr('Matching weights')}</span><p className="small">{tr('Relative importance when scoring a pet against a quiz. They are normalised, so they do not have to total 100.')}</p>
+          {Object.keys(WLABEL).map((k) => <Field key={k} label={`${tr(WLABEL[k])}: ${weights[k]}`}><input type="range" min="0" max="50" value={weights[k] ?? 0} onChange={(e) => setWeights({ ...weights, [k]: Number(e.target.value) })} /></Field>)}
+          <button className="btn primary" onClick={saveSettings}>{tr('Save settings')}</button>
         </div>
       </div>
       <Toast text={toast} />
