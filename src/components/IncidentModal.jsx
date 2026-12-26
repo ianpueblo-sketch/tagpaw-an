@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
-import { audit, code, fmtDate } from '../lib';
+import { audit, code, fmtDate, isDuplicate, maybeDuplicate } from '../lib';
 import { Answers, Err, Field, Modal, Pill, statusKind } from './ui';
 import { IncidentMap } from './MapView';
 
@@ -14,7 +14,11 @@ export default function IncidentModal({ report: r, onClose, onChanged }) {
   const [who, setWho] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  const [twin, setTwin] = useState(null);
   useEffect(() => { supabase.from('profiles').select('id,full_name').eq('role', 'rescuer').eq('active', true).order('full_name').then(({ data }) => setRescuers(data || [])); }, []);
+
+  // the earlier report that this one looks like
+  useEffect(() => { if (r.duplicate_of) supabase.from('stray_reports').select(REPORT_SELECT).eq('id', r.duplicate_of).maybeSingle().then(({ data }) => setTwin(data)); }, [r.duplicate_of]);
 
   async function change(patch, note) {
     setBusy(true); setError(null);
@@ -29,6 +33,15 @@ export default function IncidentModal({ report: r, onClose, onChanged }) {
   return (
     <Modal onClose={onClose} wide>
       <div className="row between"><div><span className="eyebrow">Stray report {code(r.id)}</span><h2>{r.animal_type} · {r.barangay || 'No barangay'}</h2></div><Pill kind={statusKind(r.status)}>{r.status}</Pill></div>
+      {isDuplicate(r) && <div className="notice">Closed as a duplicate of {code(r.duplicate_of)}.</div>}
+      {maybeDuplicate(r) && (
+        <div className="flags dupe" role="note"><b>⚠ This may be the same animal as {code(r.duplicate_of)}</b>
+          <p className="small">Same kind of animal, close in place and time. Compare the photos and details before you decide.</p>
+          {twin && <div className="grid g2">{[['This report', r], [`Earlier report ${code(twin.id)}`, twin]].map(([l, x]) => <div className="card sm" key={x.id} style={{ gap: 6 }}><span className="eyebrow">{l}</span>{x.photo_url && <img className="reportph" style={{ height: 160 }} src={x.photo_url} alt="" />}<b>{x.condition} · {x.address || x.barangay}</b><p className="small">{fmtDate(x.created_at)} · {x.status}</p><p className="small">{x.description}</p></div>)}</div>}
+          <div className="row"><button className="btn sm primary" disabled={busy} onClick={() => window.confirm(`Close ${code(r.id)} as a duplicate? The reporter will see that the animal was already reported.`) && change({ status: 'Cancelled' }, `Closed ${code(r.id)} as a duplicate of ${code(r.duplicate_of)}`)}>Same animal, close this one</button>
+            <button className="btn sm" disabled={busy} onClick={() => change({ duplicate_of: null }, `Marked ${code(r.id)} as a different animal`)}>Different animal, keep it</button></div>
+        </div>
+      )}
       <div className="grid g2">
         {r.photo_url ? <a href={r.photo_url} target="_blank" rel="noreferrer" title="Open the full photo"><img className="reportph" src={r.photo_url} alt={`Reported ${r.animal_type.toLowerCase()}`} /></a> : <div className="reportph none">No photo was sent with this report.</div>}
         {r.lat != null ? <IncidentMap reports={[r]} height={260} /> : <div className="reportph none">No map pin was sent with this report.</div>}
@@ -49,7 +62,7 @@ export default function IncidentModal({ report: r, onClose, onChanged }) {
       <Err error={error} />
       <div className="row between">
         <button className="btn" onClick={onClose}>Close</button>
-        {canDispatch && <button className="btn danger" disabled={busy} onClick={() => window.confirm(`Reject report ${code(r.id)}? It will be marked Cancelled.`) && change({ status: 'Cancelled' }, `Cancelled stray report ${code(r.id)}`)}>Reject report</button>}
+        {canDispatch && <button className="btn danger" disabled={busy} onClick={() => window.confirm(`Reject report ${code(r.id)}? It will be marked Cancelled.`) && change({ status: 'Cancelled', ...(r.duplicate_of ? { duplicate_of: null } : {}) }, `Cancelled stray report ${code(r.id)}`)}>Reject report</button>}
         {closed && <button className="btn" disabled={busy} onClick={() => change({ archived_at: new Date().toISOString() }, `Archived stray report ${code(r.id)}`)}>Move to archive</button>}
       </div>
     </Modal>

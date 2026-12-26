@@ -1,3 +1,4 @@
+import { useT } from '../i18n';
 import { useEffect, useRef, useState } from 'react';
 import coupleAnim from '../assets/art/couple.webp';
 import coupleStill from '../assets/art/couple-still.webp';
@@ -59,13 +60,14 @@ export function CatLoader() {
 
 // Full loading card shown right after the quiz is submitted.
 export function QuizLoader({ species }) {
+  const tr = useT();
   const cat = species === 'Cat';
   return (
     <div className="loadscreen" role="status" aria-live="polite">
       <div className="loadcard">
         <div className="loadart">{cat ? <CatLoader /> : <DogLoader />}</div>
-        <h2>{cat ? 'Chasing down your purrfect match' : 'Fetching your best matches'}</h2>
-        <p>Comparing your answers with the {cat ? 'cats' : 'dogs'} ready for adoption.</p>
+        <h2>{tr(cat ? 'Chasing down your purrfect match' : 'Fetching your best matches')}</h2>
+        <p>{tr(cat ? 'Comparing your answers with the cats ready for adoption.' : 'Comparing your answers with the dogs ready for adoption.')}</p>
         <div className="loadbar"><i /></div>
       </div>
     </div>

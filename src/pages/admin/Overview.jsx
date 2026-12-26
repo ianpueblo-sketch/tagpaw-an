@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
-import { PIN_COLORS, audit, cap, code, downloadCsv, fmtDate, fmtDay, initials } from '../../lib';
+import { PIN_COLORS, audit, cap, code, downloadCsv, fmtDate, fmtDay, initials, maybeDuplicate } from '../../lib';
 import { Pill, Thumb, Toast, statusKind } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { GreetPet } from '../../components/Art';
@@ -68,6 +68,7 @@ export default function Overview() {
             {open.slice(0, 6).map((r) => (
               <div className="qrow" key={r.id}><Thumb pet={{ photo_url: r.photo_url, species: r.animal_type }} size={44} />
                 <div className="grow"><b>{r.animal_type} · Brgy. {r.barangay}</b><p className="small">{code(r.id)} · Reported {fmtDate(r.created_at)}</p></div>
+                {maybeDuplicate(r) && <Pill kind="warn">Possible duplicate</Pill>}
                 <Pill kind={r.condition === 'Injured' ? 'red' : r.condition === 'Distressed' ? 'warn' : 'gray'}>{r.condition}</Pill>
                 <Pill kind={statusKind(r.status)}>{r.status}</Pill>
                 <button className="btn sm primary" onClick={() => setOpen1(r)}>{r.status === 'Reported' ? 'Review' : 'View'}</button>

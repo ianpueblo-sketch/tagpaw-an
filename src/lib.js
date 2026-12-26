@@ -110,7 +110,7 @@ export const CRITERIA = { activity: 'Activity level', living: 'Living space', ex
 const GOOD = { activity: 'its energy suits how active you are', living: 'it fits the space at home', experience: 'it suits your pet experience', kids: 'it is comfortable around children', pets: 'it gets along with other pets', time: 'it copes with your routine', care: 'its care needs fit your budget' };
 const WARN = { activity: 'its energy level is different from yours', living: 'it may need more space than your home has', experience: 'it may need a more experienced owner', kids: 'it may not be comfortable around young children', pets: 'it may not get along with your other pets', time: 'it may not like being alone that long', care: 'its care needs differ from your budget' };
 const UNKNOWN = { activity: ['energy', 'its energy level is not known yet'], kids: ['good_with_kids', 'the shelter does not know yet how it is with children'], pets: ['good_with_pets', 'the shelter does not know yet how it is with other pets'], care: ['care_level', 'its care needs are not known yet'] };
-export function explain(answers, breakdown, pet = {}) {
+export function explain(answers, breakdown, pet = {}, tr = (s) => s) {
   const warn = (k) => (UNKNOWN[k] && pet[UNKNOWN[k][0]] === null ? UNKNOWN[k][1] : WARN[k]);
   const skip = (k) => (k === 'kids' && answers.kids === 'none') || (k === 'pets' && answers.pets === 'no');
   const keys = Object.keys(breakdown).filter((k) => !skip(k));
@@ -118,9 +118,9 @@ export function explain(answers, breakdown, pet = {}) {
   const weak = keys.filter((k) => breakdown[k] < 70).sort((a, b) => breakdown[a] - breakdown[b]).slice(0, 2);
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const parts = [];
-  if (strong.length) parts.push(`${cap(strong.map((k) => GOOD[k]).join(' and '))}.`);
-  if (weak.length) parts.push(`Worth checking: ${weak.map(warn).join(' and ')}.`);
-  return parts.join(' ') || 'A fair match on most points.';
+  if (strong.length) parts.push(`${cap(strong.map((k) => tr(GOOD[k])).join(` ${tr('and')} `))}.`);
+  if (weak.length) parts.push(`${tr('Worth checking')}: ${weak.map((k) => tr(warn(k))).join(` ${tr('and')} `)}.`);
+  return parts.join(' ') || tr('A fair match on most points.');
 }
 
 export const ENERGY = { 1: 'Calm', 2: 'Moderate', 3: 'Very active' };
@@ -222,3 +222,8 @@ export function applicationFlags(a = {}, pet = {}) {
 export const REPORT_STEPS = ['Reported', 'Dispatched', 'Rescuer on the case', 'Rescued'];
 export const REPORT_AT = { Reported: 1, Verified: 1, Dispatched: 2, Pending: 3, Ongoing: 3, Rescued: 5 };
 export const REPORT_MEANS = { Reported: 'The shelter has not reviewed this yet.', Verified: 'The shelter checked your report and is planning a rescue.', Dispatched: 'The shelter sent this to its rescuers. One of them will take it.', Pending: 'A rescuer has this case and will head out soon.', Ongoing: 'A rescuer is working on this now.', Rescued: 'The animal is safe and in the care of the shelter. Thank you.', Cancelled: 'The shelter closed this report without a rescue.' };
+export const DUPLICATE_MEANS = 'Someone already reported this animal. The shelter is handling the earlier report. Thank you.';
+export const isDuplicate = (r) => r.status === 'Cancelled' && Boolean(r.duplicate_of);
+export const reportMeans = (r) => (isDuplicate(r) || r.duplicate ? DUPLICATE_MEANS : REPORT_MEANS[r.status]);
+// Still waiting for the administrator to compare it with the earlier report
+export const maybeDuplicate = (r) => Boolean(r.duplicate_of) && ['Reported', 'Verified'].includes(r.status);

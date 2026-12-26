@@ -31,8 +31,8 @@ function Clicker({ onChange }) { useMapEvents({ click: (e) => onChange({ lat: e.
 
 function MoveTo({ value, center }) {
   const map = useMap();
-  useEffect(() => { if (value) map.setView([value.lat, value.lng], Math.max(map.getZoom(), 16)); }, [value, map]);
-  useEffect(() => { if (center) map.setView([center.lat, center.lng], 15); }, [center, map]);
+  useEffect(() => { if (value) map.setView([value.lat, value.lng], Math.max(map.getZoom(), 16), { animate: false }); }, [value, map]);
+  useEffect(() => { if (center) map.setView([center.lat, center.lng], 15, { animate: false }); }, [center, map]);
   return null;
 }
 
@@ -40,7 +40,7 @@ function MoveTo({ value, center }) {
 export function PointPicker({ value, center, onChange }) {
   return (
     <div className="map pick">
-      <MapContainer center={value ? [value.lat, value.lng] : GENSAN} zoom={14} style={{ height: '100%' }}>
+      <MapContainer zoomAnimation={false} center={value ? [value.lat, value.lng] : GENSAN} zoom={14} style={{ height: '100%' }}>
         <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
         <Clicker onChange={onChange} /><MoveTo value={value} center={center} />
         {value && <Marker position={[value.lat, value.lng]} draggable eventHandlers={{ dragend: (e) => { const p = e.target.getLatLng(); onChange({ lat: p.lat, lng: p.lng }); } }} />}

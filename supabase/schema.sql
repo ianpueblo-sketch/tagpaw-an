@@ -251,7 +251,6 @@ create policy "photos upload" on storage.objects for insert to authenticated wit
 -- ---------- seed data ----------
 insert into settings (key, value) values
   ('matching_weights', '{"activity": 20, "living": 15, "experience": 15, "kids": 15, "pets": 15, "time": 10, "care": 10}'),
-  ('notifications', '{"email": true}'),
   ('donations_enabled', 'true')
 on conflict do nothing;
 

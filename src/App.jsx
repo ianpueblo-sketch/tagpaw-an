@@ -8,7 +8,7 @@ import Track from './pages/Track';
 import DispatchAlert from './components/DispatchAlert';
 import AppFrame from './components/AppFrame';
 import Home from './pages/Home';
-import { SignIn, SignUp } from './pages/Auth';
+import { Forgot, Reset, SignIn, SignUp } from './pages/Auth';
 import About from './pages/About';
 import Volunteer from './pages/Volunteer';
 import PetProfile from './pages/PetProfile';
@@ -54,6 +54,8 @@ export default function App() {
         <Route path="/" element={<Home />} />
         <Route path="/about" element={<About />} />
         <Route path="/signin" element={<SignIn />} />
+        <Route path="/forgot" element={<Forgot />} />
+        <Route path="/reset" element={<Reset />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/volunteer" element={<Volunteer />} />
         <Route path="/report" element={<Report />} />

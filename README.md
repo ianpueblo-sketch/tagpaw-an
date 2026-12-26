@@ -16,8 +16,14 @@ React + Vite on the front end, Supabase (Postgres, Auth, Storage) as the databas
 On Android and desktop Chrome or Edge, the home page shows an **Install** card. On iPhone, open the site and use **Share > Add to Home Screen**.
 The build writes `sw.js` (from `sw.template.js`), which keeps the site's own files so it opens without a signal. Supabase data is never stored in that cache.
 
+## Forgot password
+The link in the email opens `/#/reset`. Supabase's own mail service only sends to members of the Supabase organization, so set up **Custom SMTP** (Authentication > Emails) before real users sign up or reset a password.
+
+## Possible duplicate reports
+Run `supabase/update-duplicates.sql` once. A new report is flagged when it is for the same kind of animal as an open report, within the distance and time set in **Users and settings**.
+
 ## Language and text size
-The **Language** button at the top opens a list with English, Filipino and Bisaya. **A+** turns larger text on or off. Translations are in `src/words.js`; a line that is not listed there shows in English. The public pages and the report form are translated. The dashboards are in English.
+The **Language** button at the top opens a list with English, Filipino and Bisaya. **A+** turns larger text on or off. Translations are in `src/words.js`; a line that is not listed there shows in English. The public pages, the report form, the match test and the adoption form are translated. The dashboards are in English.
 
 ## Set up Supabase
 1. Create a project at supabase.com.

@@ -2,7 +2,7 @@ import { useT } from '../i18n';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../supabase';
-import { REPORT_AT, REPORT_MEANS, REPORT_STEPS, fmtDate } from '../lib';
+import { REPORT_AT, REPORT_STEPS, fmtDate, reportMeans } from '../lib';
 import { myCodes, noSignal } from '../outbox';
 import { Err, Field, Pill, statusKind } from '../components/ui';
 
@@ -30,7 +30,7 @@ export default function Track() {
       <Err error={error && tr(error.message || String(error))} />
       {code && r === false && <div className="card"><h3>{tr('We could not find that code')}</h3><p>{tr('Check each letter and number, then try again. Codes never have the letters I, L or O, or the numbers 0 and 1.')}</p></div>}
       {r && <div className="card"><div className="row between"><h2>{tr(r.animal_type)} · {r.barangay}</h2><Pill kind={statusKind(r.status)}>{tr(r.status)}</Pill></div>
-        <p>{tr(REPORT_MEANS[r.status])}</p>
+        <p>{tr(reportMeans(r))}</p>
         {r.status !== 'Cancelled' && <div className="steps">{REPORT_STEPS.map((l, i) => <div key={l} className={i + 1 < REPORT_AT[r.status] ? 'done' : i + 1 === REPORT_AT[r.status] ? 'now' : ''}>{tr(l)}</div>)}</div>}
         <p className="small">{tr('Sent {date}', { date: fmtDate(r.sent_at) })} · {tr('Last update {date}', { date: fmtDate(r.updated_at) })}</p></div>}
       {mine.length > 0 && <div className="card tint"><h3>{tr('Sent from this device')}</h3>{mine.map((x) => <Link className="qrow" key={x.code} to={`/track/${x.code}`} style={{ color: 'inherit' }}><div className="grow"><b>{tr(x.animal)} · {x.barangay}</b><p className="small">{x.code} · {fmtDate(x.at)}</p></div><b className="small">{tr('See status')}</b></Link>)}</div>}

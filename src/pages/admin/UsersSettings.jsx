@@ -11,14 +11,16 @@ export default function UsersSettings() {
   const { profile } = useAuth();
   const [users, setUsers] = useState([]);
   const [weights, setWeights] = useState(DEFAULT_WEIGHTS);
-  const [flags, setFlags] = useState({ email: true, donations: true });
+  const [flags, setFlags] = useState({ donations: true });
+  const [rule, setRule] = useState(null);
   const [toast, setToast] = useState('');
   const load = useCallback(async () => {
     const [u, s] = await Promise.all([supabase.from('profiles').select('*').order('created_at'), supabase.from('settings').select('*')]);
     setUsers(u.data || []);
     const m = Object.fromEntries((s.data || []).map((r) => [r.key, r.value]));
     if (m.matching_weights) setWeights({ ...DEFAULT_WEIGHTS, ...m.matching_weights });
-    setFlags({ email: m.notifications?.email ?? true, donations: m.donations_enabled ?? true });
+    setFlags({ donations: m.donations_enabled ?? true });
+    setRule(m.duplicate_rule || null);
   }, []);
   useEffect(() => { load(); }, [load]);
   const say = (t) => { setToast(t); setTimeout(() => setToast(''), 2200); };
@@ -32,7 +34,8 @@ export default function UsersSettings() {
     await supabase.from('profiles').update({ active: !u.active }).eq('id', u.id); await audit(profile, `${u.active ? 'Deactivated' : 'Reactivated'} ${u.full_name}`); load();
   }
   async function saveSettings() {
-    await supabase.from('settings').upsert([{ key: 'matching_weights', value: weights }, { key: 'notifications', value: { email: flags.email } }, { key: 'donations_enabled', value: flags.donations }]);
+    if (rule && !(Number(rule.meters) > 0 && Number(rule.hours) > 0)) return say('Distance and time must be more than 0');
+    await supabase.from('settings').upsert([{ key: 'matching_weights', value: weights }, { key: 'donations_enabled', value: flags.donations }, ...(rule ? [{ key: 'duplicate_rule', value: { meters: Number(rule.meters), hours: Number(rule.hours) } }] : [])]);
     await audit(profile, 'Updated system settings and matching weights'); say('Settings saved');
   }
   return (
@@ -46,8 +49,9 @@ export default function UsersSettings() {
             <td><Pill kind={u.active ? 'green' : 'gray'}>{u.active ? 'Active' : 'Deactivated'}</Pill></td><td><button className="btn sm" onClick={() => toggleActive(u)}>{u.active ? 'Deactivate' : 'Reactivate'}</button></td></tr>)}
         </tbody></table></div>
         <div className="card"><h3>System settings</h3>
-          <div className="row between"><span>Email notifications</span><Toggle on={flags.email} onChange={(v) => setFlags({ ...flags, email: v })} /></div>
           <div className="row between"><span>Donations module</span><Toggle on={flags.donations} onChange={(v) => setFlags({ ...flags, donations: v })} /></div>
+          {rule && <><hr /><span className="eyebrow">Possible duplicate reports</span><p className="small">A new report is flagged when it is for the same kind of animal as an open report, within this distance and time. You decide if it really is the same animal.</p>
+            <div className="formgrid"><Field label="Distance (meters)"><input type="number" min="1" value={rule.meters} onChange={(e) => setRule({ ...rule, meters: e.target.value })} /></Field><Field label="Time (hours)"><input type="number" min="1" value={rule.hours} onChange={(e) => setRule({ ...rule, hours: e.target.value })} /></Field></div></>}
           <hr /><span className="eyebrow">Matching weights</span><p className="small">Relative importance when scoring a pet against a quiz. They are normalised, so they do not have to total 100.</p>
           {Object.keys(WLABEL).map((k) => <Field key={k} label={`${WLABEL[k]}: ${weights[k]}`}><input type="range" min="0" max="50" value={weights[k] ?? 0} onChange={(e) => setWeights({ ...weights, [k]: Number(e.target.value) })} /></Field>)}
           <button className="btn primary" onClick={saveSettings}>Save settings</button>

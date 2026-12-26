@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { REPORT_AT, REPORT_MEANS, REPORT_STEPS, code, fmtDate } from '../../lib';
+import { REPORT_AT, REPORT_STEPS, code, fmtDate, reportMeans } from '../../lib';
 import { Answers, Chips, Err, Modal, Pill, Thumb, statusKind } from '../../components/ui';
 import { IncidentMap } from '../../components/MapView';
 import ReportModal from '../../components/ReportModal';
@@ -22,7 +22,7 @@ export default function Reports() {
       {!d ? <p>Loading…</p> : shown.map((r) => (
         <div className="card" key={r.id}>
           <div className="row" style={{ flexWrap: 'nowrap', alignItems: 'flex-start' }}><Thumb pet={{ photo_url: r.photo_url, species: r.animal_type }} size={84} />
-            <div className="stack" style={{ gap: 6, flex: 1 }}><div className="row"><h3>{r.animal_type} · {r.barangay}</h3><Pill kind={statusKind(r.status)}>{r.status}</Pill></div><p className="small">{code(r.id)} · Sent {fmtDate(r.created_at)}</p><p>{REPORT_MEANS[r.status]}</p></div></div>
+            <div className="stack" style={{ gap: 6, flex: 1 }}><div className="row"><h3>{r.animal_type} · {r.barangay}</h3><Pill kind={statusKind(r.status)}>{r.status}</Pill></div><p className="small">{code(r.id)} · Sent {fmtDate(r.created_at)}</p><p>{reportMeans(r)}</p></div></div>
           {r.status !== 'Cancelled' && <div className="steps">{REPORT_STEPS.map((l, i) => <div key={l} className={i + 1 < REPORT_AT[r.status] ? 'done' : i + 1 === REPORT_AT[r.status] ? 'now' : ''}>{l}</div>)}</div>}
           <button className="btn sm" style={{ alignSelf: 'flex-start' }} onClick={() => setOpen(r)}>View report</button>
         </div>))}

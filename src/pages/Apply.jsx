@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '../supabase';
 import { useAuth } from '../auth';
+import { useT } from '../i18n';
 import { APPLY_SECTIONS, exclusion, getWeights, matchPet } from '../lib';
 import { Chips, Err, Field, Group, Modal, Thumb } from '../components/ui';
 
@@ -9,6 +10,7 @@ export default function Apply() {
   const { id } = useParams();
   const { profile, session } = useAuth();
   const nav = useNavigate();
+  const tr = useT();
   const form = useRef(null);
   const [pet, setPet] = useState(null);
   const [test, setTest] = useState(null);
@@ -49,37 +51,37 @@ export default function Apply() {
     setBusy(false);
     if (error) setError(error); else setSent(true);
   }
-  if (pet === null) return <div className="wrap" style={{ padding: 40 }}>Loading…</div>;
-  if (!pet || pet.archived_at || pet.status !== 'Ready for Adoption') return <div className="wrap" style={{ padding: 40 }}><div className="card"><h2>This pet is not open for adoption right now</h2><Link className="btn primary" to="/">See pets waiting for a home</Link></div></div>;
-  if (dup && !sent) return <div className="wrap" style={{ padding: 40 }}><div className="card"><h2>You already applied for {pet.name}</h2><p>The shelter is working on your application.</p><Link className="btn primary" to="/dashboard/applications">View my applications</Link></div></div>;
+  if (pet === null) return <div className="wrap" style={{ padding: 40 }}>{tr('Loading…')}</div>;
+  if (!pet || pet.archived_at || pet.status !== 'Ready for Adoption') return <div className="wrap" style={{ padding: 40 }}><div className="card"><h2>{tr('This pet is not open for adoption right now')}</h2><Link className="btn primary" to="/">{tr('See pets waiting for a home')}</Link></div></div>;
+  if (dup && !sent) return <div className="wrap" style={{ padding: 40 }}><div className="card"><h2>{tr('You already applied for {name}', { name: pet.name })}</h2><p>{tr('The shelter is working on your application.')}</p><Link className="btn primary" to="/dashboard/applications">{tr('View my applications')}</Link></div></div>;
   return (
     <div className="wrap" style={{ paddingTop: 32, maxWidth: 860 }}>
-      <Link to={`/pets/${id}`} className="small">← Back to {pet.name}</Link>
+      <Link to={`/pets/${id}`} className="small">← {tr('Back to {name}', { name: pet.name })}</Link>
       <form className="card" style={{ marginTop: 16, gap: 24 }} onSubmit={submit} noValidate ref={form}>
-        <div className="row" style={{ flexWrap: 'nowrap' }}><Thumb pet={pet} size={72} /><div><span className="eyebrow">Adoption application</span><h2>Apply to adopt {pet.name}</h2><p className="small">{pet.species} · {pet.age_years ?? '?'} yr · {pet.sex} · {pet.size}</p></div></div>
-        <p>Your answers help the shelter check that {pet.name} will be safe and happy with you. Only shelter administrators can read them.</p>
-        {!test && <div className="notice">You have not taken the compatibility test yet. <Link to="/quiz"><b>Take it first</b></Link> so the shelter can see your match score.</div>}
-        {test && exclusion(test, pet) && <div className="flags strict"><b>⚠ Please read this first</b><p>{exclusion(test, pet)}. The shelter's rules do not allow an adoption in this case. If your answer has changed, <Link to="/quiz?edit=1"><b>update your test</b></Link>.</p></div>}
+        <div className="row" style={{ flexWrap: 'nowrap' }}><Thumb pet={pet} size={72} /><div><span className="eyebrow">{tr('Adoption application')}</span><h2>{tr('Apply to adopt {name}', { name: pet.name })}</h2><p className="small">{tr(pet.species)} · {pet.age_years ?? '?'} {tr('yr')} · {tr(pet.sex)} · {tr(pet.size)}</p></div></div>
+        <p>{tr('Your answers help the shelter check that {name} will be safe and happy with you. Only shelter administrators can read them.', { name: pet.name })}</p>
+        {!test && <div className="notice">{tr('You have not taken the compatibility test yet. Take it first, so the shelter can see your match score.')} <Link to="/quiz"><b>{tr('Take the compatibility test')}</b></Link></div>}
+        {test && exclusion(test, pet) && <div className="flags strict"><b>⚠ {tr('Please read this first')}</b><p>{tr(exclusion(test, pet))}. {tr('The rules of the shelter do not allow an adoption in this case. If your answer has changed, update your test.')} <Link to="/quiz?edit=1"><b>{tr('Change my answers')}</b></Link></p></div>}
         {APPLY_SECTIONS.map((s) => (
-          <section className="formsec" key={s.title}><h3>{s.title}</h3>
+          <section className="formsec" key={s.title}><h3>{tr(s.title)}</h3>
             <div className="formgrid">{s.fields.filter(shown).map((q) => {
               const cls = `${q.wide ? 'wide' : ''} ${tried && bad(q) ? 'need' : ''}`;
-              const label = q.optional ? `${q.label} (optional)` : q.label;
+              const label = q.optional ? `${tr(q.label)} (${tr('optional')})` : tr(q.label);
               const set = (v) => setF((o) => ({ ...o, [q.k]: v }));
               return <div className={cls} key={q.k}>{q.items
-                ? <Group label={label}><Chips items={q.items} value={f[q.k]} onChange={set} /></Group>
-                : <Field label={label}>{q.type === 'textarea' ? <textarea value={f[q.k] || ''} onChange={(e) => set(e.target.value)} /> : <input type={q.type || 'text'} min={q.type === 'number' ? 0 : undefined} placeholder={q.ph} value={f[q.k] || ''} onChange={(e) => set(e.target.value)} />}</Field>}</div>;
+                ? <Group label={label}><Chips items={q.items.map((x) => [x, tr(x)])} value={f[q.k]} onChange={set} /></Group>
+                : <Field label={label}>{q.type === 'textarea' ? <textarea value={f[q.k] || ''} onChange={(e) => set(e.target.value)} /> : <input type={q.type || 'text'} min={q.type === 'number' ? 0 : undefined} placeholder={q.ph && tr(q.ph)} value={f[q.k] || ''} onChange={(e) => set(e.target.value)} />}</Field>}</div>;
             })}</div>
           </section>
         ))}
-        <section className="formsec"><h3>Your agreement</h3>
-          <label className={`check ${tried && !agree.visit ? 'need' : ''}`}><input type="checkbox" checked={agree.visit} onChange={(e) => setAgree({ ...agree, visit: e.target.checked })} />I agree to a home visit and a meet and greet before the adoption is confirmed.</label>
-          <label className={`check ${tried && !agree.truth ? 'need' : ''}`}><input type="checkbox" checked={agree.truth} onChange={(e) => setAgree({ ...agree, truth: e.target.checked })} />My answers are true, and the shelter may contact me about them.</label>
+        <section className="formsec"><h3>{tr('Your agreement')}</h3>
+          <label className={`check ${tried && !agree.visit ? 'need' : ''}`}><input type="checkbox" checked={agree.visit} onChange={(e) => setAgree({ ...agree, visit: e.target.checked })} /><span>{tr('I agree to a home visit and a meet and greet before the adoption is confirmed.')}</span></label>
+          <label className={`check ${tried && !agree.truth ? 'need' : ''}`}><input type="checkbox" checked={agree.truth} onChange={(e) => setAgree({ ...agree, truth: e.target.checked })} /><span>{tr('My answers are true, and the shelter may contact me about them.')}</span></label>
         </section>
-        {tried && blocked && <div className="err" role="alert">{missing.length ? `Please check: ${missing.map((q) => q.label).join(', ')}.` : 'Please tick both agreements to continue.'}</div>}
-        <Err error={error} /><button className="btn primary" disabled={busy}>{busy ? 'Sending…' : 'Submit application'}</button>
+        {tried && blocked && <div className="err" role="alert">{missing.length ? tr('Please check: {list}.', { list: missing.map((q) => tr(q.label)).join(', ') }) : tr('Please tick both agreements to continue.')}</div>}
+        <Err error={error} /><button className="btn primary" disabled={busy}>{tr(busy ? 'Sending…' : 'Submit application')}</button>
       </form>
-      {sent && <Modal onClose={() => nav('/dashboard/applications')}><h2>Application submitted</h2><p>The shelter will review it and may schedule a home visit. If it is approved, you will meet {pet.name} before anything is final.</p><div className="row"><button className="btn primary" onClick={() => nav('/dashboard/applications')}>View my applications</button><button className="btn" onClick={() => nav('/')}>Back to pets</button></div></Modal>}
+      {sent && <Modal onClose={() => nav('/dashboard/applications')}><h2>{tr('Application submitted')}</h2><p>{tr('The shelter will review it and may schedule a home visit. If it is approved, you will meet {name} before anything is final.', { name: pet.name })}</p><div className="row"><button className="btn primary" onClick={() => nav('/dashboard/applications')}>{tr('View my applications')}</button><button className="btn" onClick={() => nav('/')}>{tr('Back to pets')}</button></div></Modal>}
     </div>
   );
 }
