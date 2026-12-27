@@ -71,7 +71,7 @@ export default function AppFrame() {
         <div className="who">
           <span className="avatar round">{initials(profile?.full_name)}</span>
           <div className="whotext"><b>{profile?.full_name || tr('Account')}</b><span>{tr(ROLE_LABEL[role])}</span></div>
-          <button className="btn sm" onClick={async () => { await signOut(); nav('/'); }}><Icon name="logout" size={14} /><span className="hide-sm">{tr('Log Out')}</span></button>
+          <button className="btn sm" aria-label={tr('Log Out')} onClick={async () => { await signOut(); nav('/'); }}><Icon name="logout" size={14} /><span className="hide-sm">{tr('Log Out')}</span></button>
         </div>
       </header>
       <div className="shell2">

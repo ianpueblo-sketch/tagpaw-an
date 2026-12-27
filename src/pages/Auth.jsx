@@ -44,7 +44,7 @@ export function SignIn() {
       <form className="authform" onSubmit={submit}>
         <img className="authlogo" src={logoUrl} alt="TagPaw-an" />
         <span className="eyebrow">{tr('Good to see you again')}</span>
-        <h1>{tr('Welcome to TagPaw-an')}</h1>
+        <h1>{tr('Welcome to TagPaw-an').replace('w-an', 'w-\u2060an')}</h1>
         <p>{tr('Sign in to track your adoption applications or stray reports. Rescuers and administrators sign in here too.')}</p>
         <Field2 label={tr('Email address')} icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
         <Field2 label={tr('Password')} type="password" required placeholder={tr('Enter your password')} value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />

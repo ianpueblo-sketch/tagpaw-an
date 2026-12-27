@@ -14,10 +14,10 @@ const PURPOSES = [
   ['handheart', 'Lend a helping hand', 'Find a way to be a volunteer and take part in caring for animals in need.', '/volunteer'],
 ];
 const STEPS = [
-  ['01', 'REPORT', 'Concern citizens report incident.', 'warnmsg'],
-  ['02', 'RESCUE', 'Deploy rescuers to the area of incident.', 'handshake'],
-  ['03', 'REHABILITATE', 'Give medical assistance or rehabilitate rescued animal.', 'cross'],
-  ['04', 'ADOPT', 'Find rescued dog or cat a forever home.', 'house'],
+  ['REPORT', 'Concern citizens report incident.', 'warnmsg'],
+  ['RESCUE', 'Deploy rescuers to the area of incident.', 'handshake'],
+  ['REHABILITATE', 'Give medical assistance or rehabilitate rescued animal.', 'cross'],
+  ['ADOPT', 'Find rescued dog or cat a forever home.', 'house'],
 ];
 
 export default function About() {
@@ -50,7 +50,7 @@ export default function About() {
 
       <section className="ab4"><div className="abw">
         <div><span className="eyebrow">{tr('From rescue to home')}</span><h2>{tr('How AHFPG Do It')}</h2></div>
-        <div className="abcards">{STEPS.map(([n, t, d, icon]) => <div className="abcard step" key={n}><span className="abnum"><i>{n}</i><Icon name={icon} size={24} /></span><span><b>{tr(t)}</b><small>{tr(d)}</small></span></div>)}</div>
+        <ol className="abcards">{STEPS.map(([t, d, icon]) => <li className="abcard step" key={t}><span className="abnum"><span><Icon name={icon} size={22} /></span><Icon name="arrow" size={20} /></span><span><b>{tr(t)}</b><small>{tr(d)}</small></span></li>)}</ol>
       </div></section>
       {modal === 'report' && <ReportModal onClose={() => setModal(null)} />}
       {modal === 'donate' && <DonateModal onClose={() => setModal(null)} />}
