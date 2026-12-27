@@ -23,7 +23,8 @@ begin
   -- visitor
   perform pg_temp.be(null);
   insert into t_out (test, ok) select 'visitor cannot read ' || t, not pg_temp.can(format('select 1 from %I', t)) from unnest(array['profiles','stray_reports','report_contacts','adoption_applications','volunteer_applications','donations','audit_log','pet_medical_records','compatibility_tests','saved_pets']) t;
-  insert into t_out (test, ok) values ('visitor can see the pets', pg_temp.can('select 1 from pets')), ('visitor cannot change a pet', not pg_temp.can('update pets set name = name')), ('visitor cannot change settings', not pg_temp.can('update settings set value = value'));
+  insert into t_out (test, ok) values ('visitor can see the pets', pg_temp.can('select 1 from pets')), ('visitor cannot change a pet', not pg_temp.can('update pets set name = name')), ('visitor cannot change settings', not pg_temp.can('update settings set value = value')),
+    ('visitor cannot add a donation that is already Verified', not pg_temp.can('insert into donations (amount, method, status) values (1, ''GCash'', ''Verified'')'));
   -- member
   perform pg_temp.be(w.member_id);
   insert into t_out (test, ok) values
@@ -38,6 +39,8 @@ begin
     ('member cannot send a report with a photo from another site', not pg_temp.can(pg_temp.report('https://example.com/a.jpg'))),
     ('member cannot change a report', not pg_temp.can('update stray_reports set status = ''Rescued''')),
     ('member cannot send an approved volunteer application', not pg_temp.can('insert into volunteer_applications (user_id, answers, status) values (auth.uid(), ''{}'', ''Approved'')')),
+    ('member cannot add a donation that is already Verified', not pg_temp.can('insert into donations (user_id, amount, method, status) values (auth.uid(), 1, ''GCash'', ''Verified'')')),
+    ('member can record a donation', pg_temp.can('insert into donations (user_id, amount, method) values (auth.uid(), 1, ''GCash'')')),
     ('member can send a volunteer application', pg_temp.can('insert into volunteer_applications (user_id, answers) values (auth.uid(), ''{}'')'));
   if w.other_id <> w.member_id then
     perform pg_temp.be(w.other_id);

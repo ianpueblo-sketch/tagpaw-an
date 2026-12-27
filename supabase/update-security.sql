@@ -34,3 +34,7 @@ alter table public.stray_reports add constraint stray_reports_photo_link check (
 
 -- 4. Only ordinary photo files. SVG can hold scripts, so it is not accepted.
 update storage.buckets set allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'] where id = 'photos';
+
+-- 5. A new donation always starts as Pending. Only the administrator can mark it Verified.
+alter policy "donations insert" on public.donations
+  with check ((user_id is null or user_id = auth.uid()) and status = 'Pending');
