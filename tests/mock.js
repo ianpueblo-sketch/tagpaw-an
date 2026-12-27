@@ -5,11 +5,12 @@ export const PASSWORD = 'correct-password';
 const IDS = { member: 'member', rescuer: 'rescuer', admin: 'admin', off: 'off' };
 const session = (id) => ({ access_token: 'a.b.c', refresh_token: 'r', token_type: 'bearer', expires_in: 99999, expires_at: Math.floor(Date.now() / 1000) + 99999, user: { id, email: `${id}@test.ph`, aud: 'authenticated', role: 'authenticated', app_metadata: {}, user_metadata: {}, created_at: now } });
 
-export async function mock(page, { as, reports = [], rejectReset = false } = {}) {
+export async function mock(page, { as, reports = [], donations = [], rejectReset = false } = {}) {
   const calls = [];
   const db = {
     profiles: Object.values(IDS).map((id) => ({ id, full_name: `Test ${id}`, role: { rescuer: 'rescuer', admin: 'admin' }[id] || 'user', active: id !== 'off', created_at: now })),
     pets: [{ id: 'p1', name: 'Bantay', species: 'Dog', age_years: 2, sex: 'Male', size: 'Medium', status: 'Ready for Adoption', temperament: '', story: '', photo_url: null, created_at: now, archived_at: null }],
+    donations: donations.map((d, i) => ({ id: `d${i}`, user_id: 'member', donor_name: 'Test', method: 'GCash', note: null, created_at: now, ...d })),
     stray_reports: reports.map((r, i) => ({ id: `report${i}`, animal_type: 'Dog', condition: 'Injured', barangay: 'Lagao', address: 'KCC Mall', description: '', photo_url: null, lat: 6.12, lng: 125.18, status: 'Reported', rescuer_id: null, reporter_id: 'member', created_at: now, updated_at: now, archived_at: null, duplicate_of: null, ...r })),
   };
   if (as) await page.addInitScript((s) => localStorage.setItem('sb-mock-auth-token', JSON.stringify(s)), session(IDS[as]));

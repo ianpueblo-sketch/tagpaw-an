@@ -5,6 +5,7 @@ import App from './App';
 import { AuthProvider } from './auth';
 import { ViewProvider } from './i18n';
 import './pwa';
+import './fonts.css';
 import './styles.css';
 
 createRoot(document.getElementById('root')).render(

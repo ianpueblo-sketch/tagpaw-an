@@ -79,7 +79,7 @@ export default function Home() {
       <div>
         <div className="hero">
           <div className="copy">
-            <h1>{tr('Find your new best friend with')} <span>TagPaw-an</span></h1>
+            <h1>{tr('Find your new best friend with')} {'TagPaw-\u2060an'}</h1>
             <p>{tr('Meet loving pets looking for a safe home and a second chance.')}</p>
             {pets.length > 0 && <p className="counts"><button type="button" className="linkbtn" onClick={() => goFilter('All')}>{tr(waiting === 1 ? '1 pet is waiting for a home' : '{n} pets are waiting for a home', { n: waiting })}</button>
               {adopted.length > 0 && <span>{tr(adopted.length === 1 ? '1 pet has been adopted' : '{n} pets have been adopted', { n: adopted.length })}{thisMonth > 0 && `, ${tr('{n} this month', { n: thisMonth })}`}.</span>}</p>}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { tr } from '../i18n';
 import { appStage, cap, code, fmtDate } from '../lib';
-import { Pill, PetPhoto, Seg, Thumb, statusKind, Stat } from '../components/ui';
+import { Pill, PetPhoto, Seg, Thumb, statusKind } from '../components/ui';
 import Icon from '../components/Icon';
 import { GreetPet } from '../components/Art';
 import ReportModal from '../components/ReportModal';
@@ -22,6 +22,12 @@ export default function Dashboard() {
   const active = d.apps.filter((a) => a.status !== 'Rejected' && !a.outcome).length;
   const awaiting = d.reports.filter((r) => r.status === 'Reported').length;
   const v = d.vol[0];
+  // a row with nothing in it says what to do next
+  const counts = [
+    ['/dashboard/applications', 'clipboard', 'Active applications', active, active ? `${latest.pets?.name} · ${tr(appStage(latest))}` : tr(latest ? 'None right now. See your past applications.' : 'None yet. Browse pets and apply for one you like.')],
+    ['/dashboard/saved', 'heart', 'Saved pets', d.saved.length, d.saved.slice(0, 3).map((p) => p.name).join(', ') || tr('None yet. Tap the heart on a pet to save it.')],
+    ['/dashboard/reports', 'pin', 'Stray reports', d.reports.length, d.reports.length ? tr('{a} awaiting review · {b} reviewed', { a: awaiting, b: d.reports.length - awaiting }) : tr('None yet. If you see a stray that needs help, report it.')],
+  ];
   const activity = [
     ...d.apps.map((a) => ({ t: a.created_at, icon: 'clipboard', title: tr('You applied to adopt {a}', { a: a.pets?.name }), sub: appStage(a) })),
     ...d.reports.map((r) => ({ t: r.created_at, icon: 'pin', title: 'Your stray report was received', sub: `${code(r.id)} · ${tr(r.animal_type)} · ${r.barangay} · ${tr(r.status === 'Reported' ? 'Awaiting review' : r.status)}` })),
@@ -34,11 +40,9 @@ export default function Dashboard() {
         <div className="row"><Link className="btn primary" to="/">{tr('Browse pets')} <Icon name="arrow" size={16} /></Link><Link className="btn" to="/volunteer">{tr('Be a Volunteer')} <Icon name="arrow" size={16} /></Link></div>
       </div>
       {profile.role === 'rescuer' && <div className="card tint"><div className="row between"><div><h3>{tr('You are a field rescuer')}</h3><p>{tr('See the strays that need a rescuer and the cases you took.')}</p></div><Link className="btn primary" to="/rescuer">{tr('Open dispatches')}</Link></div></div>}
-      <div className="grid g3">
-        <Stat icon="clipboard" n={active} l={tr('Active applications')} s={latest ? `${latest.pets?.name} · ${tr(appStage(latest))}` : tr('None yet')} />
-        <Stat icon="heart" n={d.saved.length} l={tr('Saved pets')} s={d.saved.slice(0, 3).map((p) => p.name).join(', ') || tr('Tap a heart to save')} />
-        <Stat icon="pin" n={d.reports.length} l={tr('Stray reports')} s={tr('{a} awaiting review · {b} reviewed', { a: awaiting, b: d.reports.length - awaiting })} />
-      </div>
+      <div className="card counts-card">{counts.map(([to, icon, label, n, detail]) => (
+        <Link key={to} className="qrow countrow" to={to}><span className="ic"><Icon name={icon} size={18} /></span><span className="grow"><b>{tr(label)}</b><small>{detail}</small></span>{n > 0 && <span className="num">{n}</span>}</Link>
+      ))}</div>
 
       <div className="main2">
         <div className="stack" style={{ gap: 22 }}>

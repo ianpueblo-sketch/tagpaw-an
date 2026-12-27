@@ -487,9 +487,9 @@ export const WORDS = {
   'See the strays that need a rescuer and the cases you took.': ['Tingnan ang mga hayop na nangangailangan ng rescuer at ang mga kasong hawak mo.', 'Tan-awa ang mga hayop nga nanginahanglan og rescuer ug ang mga kaso nga imong gihawiran.'],
   'Open dispatches': ['Buksan ang mga dispatch', 'Ablihi ang mga dispatch'],
   'Active applications': ['Mga aktibong application', 'Mga aktibo nga application'],
-  'None yet': ['Wala pa', 'Wala pa'],
+
   'Saved pets': ['Mga naka-save na alaga', 'Mga na-save nga binuhi'],
-  'Tap a heart to save': ['Pindutin ang puso para i-save', 'Pinduta ang kasingkasing aron i-save'],
+
   '{a} awaiting review · {b} reviewed': ['{a} naghihintay ng review · {b} natingnan na', '{a} naghulat og review · {b} natan-aw na'],
   'Your adoption journey': ['Ang adoption journey mo', 'Ang imong adoption journey'],
   'See all applications': ['Tingnan lahat ng application', 'Tan-awa ang tanang application'],
@@ -968,9 +968,9 @@ export const WORDS = {
   'Has other pets, and {a} is not good with other pets': ['May ibang alaga, at hindi mabait si {a} sa ibang alaga', 'Naay laing binuhi, ug dili buotan si {a} sa ubang binuhi'],
   'Has children, and {a} is not good with young children': ['May mga bata, at hindi mabait si {a} sa maliliit na bata', 'Naay mga bata, ug dili buotan si {a} sa gagmay nga bata'],
   '{a} (guest)': ['{a} (guest)', '{a} (guest)'],
-  'Received by the shelter': ['Natanggap ng shelter', 'Nadawat sa shelter'],
-  'Waiting to be checked': ['Naghihintay ma-check', 'Naghulat nga ma-check'],
-  'Donations recorded': ['Mga naitalang donasyon', 'Mga natala nga donasyon'],
+
+
+
   'Marked {a}': ['Minarkahang {a}', 'Gimarkahan nga {a}'],
   '{a} is saved': ['Na-save si {a}', 'Na-save si {a}'],
   '{a} is in the archive': ['Nasa archive na si {a}', 'Naa na sa archive si {a}'],
@@ -1013,4 +1013,10 @@ export const WORDS = {
   'This report': ['Ang report na ito', 'Kini nga report'], 'Earlier report {a}': ['Naunang report {a}', 'Naunang report {a}'],
   'Animal type': ['Uri ng hayop', 'Klase sa hayop'],
   'See every donation recorded on the site. Check that the money arrived, then choose Verify or Reject.': ['Tingnan ang lahat ng donasyong naitala sa site. Siguraduhing dumating ang pera, tapos pindutin ang Kumpirmahin o Tanggihan.', 'Tan-awa ang tanang donasyon nga natala sa site. Siguroha nga niabot ang kwarta, dayon pinduta ang Kumpirmaha o Balibari.'],
+  'None right now. See your past applications.': ['Wala sa ngayon. Tingnan ang mga naunang application mo.', 'Wala karon. Tan-awa ang imong mga naunang application.'],
+  'None yet. Browse pets and apply for one you like.': ['Wala pa. Tumingin ng mga alaga at mag-apply sa gusto mo.', 'Wala pa. Tan-awa ang mga binuhi ug mag-apply sa imong ganahan.'],
+  'None yet. Tap the heart on a pet to save it.': ['Wala pa. Pindutin ang puso sa alaga para i-save.', 'Wala pa. Pinduta ang kasingkasing sa binuhi aron i-save.'],
+  'None yet. If you see a stray that needs help, report it.': ['Wala pa. Kung may makita kang hayop na nangangailangan, i-report ito.', 'Wala pa. Kung naa kay makita nga hayop nga nanginahanglan, i-report kini.'],
+  '{a} received': ['{a} natanggap', '{a} nadawat'], '{a} waiting to be checked': ['{a} naghihintay ma-check', '{a} naghulat nga ma-check'],
+  '1 donation': ['1 donasyon', '1 ka donasyon'], '{n} donations': ['{n} donasyon', '{n} ka donasyon'],
 };

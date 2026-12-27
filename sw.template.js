@@ -28,5 +28,5 @@ self.addEventListener('fetch', (e) => {
   const { request: q } = e, u = new URL(q.url);
   if (q.method !== 'GET') return;
   if (q.mode === 'navigate') { if (u.href.split(/[?#]/)[0] === self.registration.scope) e.respondWith(page(q)); return; }
-  if (u.origin === self.location.origin || u.host === 'fonts.googleapis.com' || u.host === 'fonts.gstatic.com') e.respondWith(file(q));
+  if (u.origin === self.location.origin) e.respondWith(file(q));
 });
