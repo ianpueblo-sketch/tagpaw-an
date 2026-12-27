@@ -210,7 +210,6 @@ input[type=range]{padding:0;border:0;accent-color:var(--blue)}
 .need label.f,.need div.f>span{color:var(--redT)}.need input,.need textarea{border-color:var(--redT)}.need .chip{border-color:#e3a3a3}label.need{color:var(--redT)}
 .formsec{display:flex;flex-direction:column;gap:18px;padding-top:22px;border-top:1px solid var(--border)}
 button.item{width:100%;border:0;background:none;font:inherit;text-align:left;color:inherit}
-.filters{display:grid;grid-template-columns:1fr 1fr;gap:12px}.filters select{padding:10px 12px}
 .photobox .petph{border-radius:20px}
 .filebtn{position:relative;overflow:hidden}.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
 .filebtn:focus-within{outline:2px solid var(--teal);outline-offset:2px}
@@ -314,3 +313,25 @@ html.big{--fs:1.2}
 .hero h1 span{white-space:nowrap}
 ol.abcards .abnum>span svg{color:#fff}ol.abcards{list-style:none;margin:0;padding:0}.abnum>svg{color:var(--blue)}.abcard.step:last-child .abnum>svg{display:none}
 @media(max-width:560px){.abnum>svg{transform:rotate(90deg)}}
+
+/* ---- hotspot map page: filter bar on top, then the map and the list side by side ----
+   The steps below follow the width of the page area, not the screen, because the side menu takes part of the screen.
+   The pop-up stays outside .hot: a fixed pop-up inside a container would be cut to its size. */
+.hot{container:hot/inline-size;display:flex;flex-direction:column;gap:18px;min-width:0}
+.hot .map.fill{height:320px}.hot .map.fill .leaflet-container{position:absolute;inset:0}
+.hotbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end;padding:16px 18px;border-radius:20px}
+.hotbar label.f{font-size:calc(13px*var(--fs));gap:5px;min-width:0}.hotbar select{width:100%;min-height:44px;padding:9px 12px;text-overflow:ellipsis}
+.hotbar .linkbtn{min-height:44px;justify-self:start}
+.hotbody{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}.hotbody>*{min-width:0}
+.hotlist h2{font-size:calc(18px*var(--fs))}.hottop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 10px;margin-bottom:2px}
+.hot>.row>div{flex:1 1 280px;min-width:0}.hot .legend{gap:6px 14px}
+@container hot (min-width:600px){.hotbar{grid-template-columns:repeat(3,minmax(0,1fr))}.hot .map.fill{height:420px}}
+@container hot (min-width:880px){
+  html:not(.big) .hotbar{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+  .hotbody{flex:1;grid-template:minmax(480px,1fr) auto/minmax(0,2fr) minmax(0,1fr);grid-template-areas:"map list" "legend legend"}
+  .hot .map.fill{grid-area:map;height:auto}.hotbody .legend{grid-area:legend}
+  .hotlist{grid-area:list;position:relative}.hotlist>.card{position:absolute;inset:0;padding:20px 14px 10px;gap:10px}.hotlist .row{padding:0 10px}
+  .hotrows{flex:1;min-height:0;overflow-y:auto}
+}
+@container hot (min-width:1080px){.hotbar{grid-template-columns:repeat(5,minmax(0,1fr)) auto}}
+@media(min-width:1001px){.app-main>:has(>.hot){flex:1 0 auto}.hot{flex:1 0 auto;min-height:calc(100vh - 136px);min-height:calc(100dvh - 136px)}}

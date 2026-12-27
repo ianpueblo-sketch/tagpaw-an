@@ -1011,4 +1011,5 @@ export const WORDS = {
   'Rejected donation of {a} from {b}': ['Tinanggihan ang donasyong {a} mula kay {b}', 'Gibalibaran ang donasyon nga {a} gikan kang {b}'],
   'You applied to adopt {a}': ['Nag-apply ka para i-adopt si {a}', 'Nag-apply ka aron i-adopt si {a}'],
   'This report': ['Ang report na ito', 'Kini nga report'], 'Earlier report {a}': ['Naunang report {a}', 'Naunang report {a}'],
+  'Animal type': ['Uri ng hayop', 'Klase sa hayop'],
 };

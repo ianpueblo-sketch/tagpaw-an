@@ -11,13 +11,28 @@ import { GENSAN, PIN_COLORS, code } from '../lib';
 delete L.Icon.Default.prototype._getIconUrl;
 L.Icon.Default.mergeOptions({ iconRetinaUrl, iconUrl, shadowUrl });
 
-export function IncidentMap({ reports, onPick, height }) {
+// Leaflet measures its box once. When the box changes size later, it has to measure again or part of the map stays grey.
+function KeepSize() {
+  const map = useMap();
+  useEffect(() => {
+    const again = () => map.invalidateSize({ animate: false });
+    again();
+    const watch = new ResizeObserver(again);
+    watch.observe(map.getContainer());
+    return () => watch.disconnect();
+  }, [map]);
+  return null;
+}
+
+// fill: the page decides the height, and the map follows it
+export function IncidentMap({ reports, onPick, height, fill }) {
   const pts = reports.filter((r) => r.lat != null && r.lng != null);
   const center = pts.length ? [pts[0].lat, pts[0].lng] : GENSAN;
   return (
-    <div className="map" style={height ? { height } : null}>
+    <div className={fill ? 'map fill' : 'map'} style={height ? { height } : null}>
       <MapContainer center={center} zoom={13} style={{ height: '100%' }}>
         <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        {fill && <KeepSize />}
         {pts.map((r) => (
           <CircleMarker key={r.id} center={[r.lat, r.lng]} radius={9} pathOptions={{ color: '#fff', weight: 3, fillColor: PIN_COLORS[r.status], fillOpacity: 1 }} eventHandlers={onPick ? { click: () => onPick(r) } : undefined}>
             {!onPick && <Popup><b>{code(r.id)}</b><br />{tr(r.animal_type)} · {tr(r.condition)}<br />{tr(r.status)}</Popup>}
