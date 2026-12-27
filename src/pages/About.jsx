@@ -27,7 +27,7 @@ export default function About() {
     <div className="about">
       <section className="ab1"><div className="abw">
         <div className="abbanner">
-          <div className="abcopy"><span className="eyebrow">{tr('About us')}</span><h1>{tr('A little heart.')}<br />{tr('A place to belong.')}</h1><p>{tr('Get to know TagPaw-an and A Heart for Paws Gensan — connecting a caring community with cats and dogs in need of a forever home.')}</p></div>
+          <div className="abcopy"><h1>{tr('A little heart.')}<br />{tr('A place to belong.')}</h1><p>{tr('Get to know TagPaw-an and A Heart for Paws Gensan — connecting a caring community with cats and dogs in need of a forever home.')}</p></div>
           <div className="abphoto"><img src={petsUrl} alt="A cream kitten sitting beside a smiling brown dog" /><span>{tr('Every pet deserves a place to belong.')}</span></div>
         </div>
       </div></section>

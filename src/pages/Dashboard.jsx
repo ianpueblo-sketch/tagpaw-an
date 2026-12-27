@@ -30,7 +30,7 @@ export default function Dashboard() {
   return (
     <div className="page">
       <div className="pagehead">
-        <div className="greetrow"><div><span className="eyebrow">{tr('Your little corner of kindness')}</span><h1>{tr('Welcome back, {a}.', { a: first })}</h1><p className="sub">{tr('A future best friend, a little care, and your next steps, all in one place.')}</p></div><GreetPet /></div>
+        <div className="greetrow"><div><h1>{tr('Welcome back, {a}.', { a: first })}</h1><p className="sub">{tr('A future best friend, a little care, and your next steps, all in one place.')}</p></div><GreetPet /></div>
         <div className="row"><Link className="btn primary" to="/">{tr('Browse pets')} <Icon name="arrow" size={16} /></Link><Link className="btn" to="/volunteer">{tr('Be a Volunteer')} <Icon name="arrow" size={16} /></Link></div>
       </div>
       {profile.role === 'rescuer' && <div className="card tint"><div className="row between"><div><h3>{tr('You are a field rescuer')}</h3><p>{tr('See the strays that need a rescuer and the cases you took.')}</p></div><Link className="btn primary" to="/rescuer">{tr('Open dispatches')}</Link></div></div>}

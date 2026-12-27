@@ -17,7 +17,7 @@ export default function Donations() {
   const total = rows.filter((r) => r.status === 'Verified').reduce((s, r) => s + Number(r.amount), 0);
   return (
     <>
-      <div className="row between"><div><span className="eyebrow">{tr('Donation ledger')}</span><h1>{tr('Donations')}</h1><p>{tr('Kept for now. The adviser has not finalised donations, so this is not part of the use case diagrams.')}</p></div>
+      <div className="row between"><div><h1>{tr('Donations')}</h1><p>{tr('See every donation recorded on the site. Check that the money arrived, then choose Verify or Reject.')}</p></div>
         <button className="btn" onClick={() => downloadCsv('donations.csv', rows.map((r) => ({ donor: r.donor_name, amount: r.amount, method: r.method, status: r.status, date: r.created_at })))}>{tr('Export CSV')}</button></div>
       <div className="card sm"><div className="stat">₱{total.toLocaleString()}</div><p>{tr('Verified total')}</p></div>
       <div className="card scroll"><table className="table"><thead><tr><th>{tr('Donor')}</th><th>{tr('Amount')}</th><th>{tr('Method')}</th><th>{tr('Date')}</th><th>{tr('Status')}</th><th /></tr></thead><tbody>

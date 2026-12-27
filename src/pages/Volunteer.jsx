@@ -31,7 +31,7 @@ export default function Volunteer() {
   const role = VOLUNTEER_ROLES[f.roles];
   return (
     <div className="wrap stack" style={{ paddingTop: 40, maxWidth: 720 }}>
-      <span className="eyebrow">{tr('Be a volunteer')}</span><h1>{tr('Help animals in your barangay')}</h1>
+      <h1>{tr('Help animals in your barangay')}</h1>
       <p>{tr('Tell us how you want to help. The shelter reviews every application, and you can follow yours in your dashboard.')}</p>
       {!profile ? <div className="card"><p>{tr('Please sign in to apply.')}</p><Link className="btn primary" to="/signin">{tr('Sign in')}</Link></div>
         : done ? <div className="card"><h2>{tr('Application sent')}</h2><p>{tr('The shelter will review it. You can check its status any time.')}</p><Link className="btn primary" to="/dashboard/volunteer">{tr('View application status')}</Link></div>

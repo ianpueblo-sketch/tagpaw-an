@@ -46,7 +46,7 @@ export default function Overview() {
   return (
     <>
       <div className="pagehead">
-        <div className="greetrow"><div><span className="eyebrow">{tr('Shelter operations')}</span><h1>{tr(greet())}, {first}.</h1><p className="sub">{tr('The map and your pending-work queue come first. Here is what needs attention today.')}</p></div><GreetPet /></div>
+        <div className="greetrow"><div><h1>{tr(greet())}, {first}.</h1><p className="sub">{tr('The map and your pending-work queue come first. Here is what needs attention today.')}</p></div><GreetPet /></div>
         <div className="row"><button className="btn" onClick={() => downloadCsv('open-incidents.csv', open.map((r) => ({ code: code(r.id), animal: r.animal_type, condition: r.condition, barangay: r.barangay, status: r.status, reported: r.created_at })))}>{tr('Export CSV')} <Icon name="download" size={14} /></button>
           <Link className="btn primary" to="/admin/pets">{tr('Add intake record')} <Icon name="plus" size={14} /></Link></div>
       </div>

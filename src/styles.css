@@ -330,7 +330,7 @@ ol.abcards .abnum>span svg{color:#fff}ol.abcards{list-style:none;margin:0;paddin
   html:not(.big) .hotbar{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
   .hotbody{flex:1;grid-template:minmax(480px,1fr) auto/minmax(0,2fr) minmax(0,1fr);grid-template-areas:"map list" "legend legend"}
   .hot .map.fill{grid-area:map;height:auto}.hotbody .legend{grid-area:legend}
-  .hotlist{grid-area:list;position:relative}.hotlist>.card{position:absolute;inset:0;padding:20px 14px 10px;gap:10px}.hotlist .row{padding:0 10px}
+  .hotlist{grid-area:list;position:relative}.hotlist>.card{position:absolute;inset:0;padding:20px 14px 10px;gap:10px}.hotlist .row,.hotrows>p{padding:0 10px}
   .hotrows{flex:1;min-height:0;overflow-y:auto}
 }
 @container hot (min-width:1080px){.hotbar{grid-template-columns:repeat(5,minmax(0,1fr)) auto}}

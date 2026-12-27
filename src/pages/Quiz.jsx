@@ -46,7 +46,7 @@ export default function Quiz() {
   if (loading) return <QuizLoader species={loading} />;
   return (
     <div className="wrap stack" style={{ paddingTop: 40 }}>
-      <div><span className="eyebrow">{tr('Pet compatibility test')}</span><h1>{tr('Find the pets that fit your life.')}</h1>
+      <div><h1>{tr('Find the pets that fit your life.')}</h1>
         <p className="small">{tr('{n} quick questions about your home and routine. Your answers help match you with pets; the shelter makes the final decision.', { n: total })}</p>
         {resumed && <p className="small"><b>{tr('Welcome back.')}</b> {tr('We saved your answers, so you can carry on from question {n}.', { n: step + 1 })} <button type="button" className="linkbtn" onClick={() => { setA({}); setStep(0); try { localStorage.removeItem(key); } catch {} }}>{tr('Start over')}</button></p>}</div>
       <div className="quizcols">

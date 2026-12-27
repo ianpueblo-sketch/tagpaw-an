@@ -65,8 +65,8 @@ export default function Rescuer() {
     );
   }
   return (
-    <div className="wrap stack" style={{ paddingTop: 32 }}>
-      <div><span className="eyebrow">{tr('Field rescuer')}</span><h1>{tr('Dispatches')}</h1><p>{tr('First rescuer to claim a dispatch gets the case.')}</p></div>
+    <div className="wrap stack">
+      <div><h1>{tr('Dispatches')}</h1><p>{tr('First rescuer to claim a dispatch gets the case.')}</p></div>
       <div className="card"><h3>{tr('Open dispatches ({a})', { a: open.length })}</h3>{open.map((r) => <Item key={r.id} r={r} onOpen={() => setSel(r)} />)}{!open.length && <p>{tr('Nothing open right now.')}</p>}</div>
       <div className="card"><h3>{tr('My cases ({a})', { a: mine.length })}</h3>{mine.map((r) => <Item key={r.id} r={r} onOpen={() => setSel(r)} />)}{!mine.length && <p>{tr('You have not claimed any dispatch yet.')}</p>}</div>
       <IncidentMap reports={[...open, ...mine]} />

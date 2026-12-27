@@ -68,7 +68,7 @@ export default function Applications() {
   const shown = apps.filter(GROUPS[tab]);
   return (
     <div className="page">
-      <div className="pagehead"><div><span className="eyebrow">{tr('Your adoption journey')}</span><h1>{tr('My applications')}</h1><p className="sub">{tr('Follow each application from the first review to the day your pet comes home.')}</p></div><Link className="btn primary" to="/">{tr('Find a pet')}</Link></div>
+      <div className="pagehead"><div><h1>{tr('My applications')}</h1><p className="sub">{tr('Follow each application from the first review to the day your pet comes home.')}</p></div><Link className="btn primary" to="/">{tr('Find a pet')}</Link></div>
       <Err error={error} />
       <Chips items={Object.keys(GROUPS).map((g) => [g, `${g} ${apps.filter(GROUPS[g]).length}`])} value={tab} onChange={setTab} />
       {!d ? <p>{tr('Loading…')}</p> : shown.map((a) => <Card key={a.id} a={a} onAnswer={(x, v) => { setErr(null); setAsk({ a: x, answer: v }); }} onWithdraw={(x) => { setErr(null); setWhy(''); setOut(x); }} />)}

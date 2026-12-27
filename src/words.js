@@ -25,7 +25,7 @@ export const WORDS = {
   'Tap the menu (the three dots), then choose Open in browser.': ['Pindutin ang menu (tatlong tuldok), tapos piliin ang Open in browser.', 'Pinduta ang menu (tulo ka tuldok), dayon pilia ang Open in browser.'],
   'Then tap Install on this page again.': ['Pagkatapos, pindutin ulit ang Install sa page na ito.', 'Human ana, pinduta pag-usab ang Install niini nga page.'],
   // home
-  'Small paws. Big possibilities.': ['Maliit na paa. Malaking pag-asa.', 'Gagmay nga tiil. Dakong paglaum.'],
+
   'Find your new best friend with': ['Hanapin ang bago mong best friend sa', 'Pangitaa ang imong bag-ong best friend sa'],
   'Meet loving pets looking for a safe home and a second chance.': ['Kilalanin ang mga alagang naghahanap ng ligtas na tahanan at bagong pagkakataon.', 'Ilha ang mga binuhi nga nangita og luwas nga balay ug bag-ong kahigayonan.'],
   '1 pet is waiting for a home': ['1 alaga ang naghihintay ng tahanan', '1 ka binuhi ang naghulat og panimalay'],
@@ -79,7 +79,7 @@ export const WORDS = {
   'You can browse freely. Sign in to apply, save pets or take the test.': ['Puwede kang tumingin nang libre. Mag-sign in para mag-apply, mag-save o sumagot ng quiz.', 'Makatan-aw ka nga libre. Mag-sign in para mag-apply, mag-save o motubag sa quiz.'],
   // report form
   'Report a stray': ['Mag-report ng hayop na gala', 'Mag-report og hayop nga laaw'],
-  'Please answer everything, so a rescuer can find the animal.': ['Sagutan ang lahat para mahanap ng rescuer ang hayop.', 'Tubaga ang tanan aron makit-an sa rescuer ang hayop.'],
+
   'You do not need an account.': ['Hindi mo kailangan ng account.', 'Dili ka kinahanglan og account.'],
   'Sign in only if you want this report in your dashboard.': ['Mag-sign in lang kung gusto mong makita ang report sa dashboard mo.', 'Mag-sign in lang kung gusto nimo makita ang report sa imong dashboard.'],
   'We kept what you typed before.': ['Itinago namin ang mga na-type mo kanina.', 'Gitipigan namo ang imong na-type ganina.'],
@@ -154,12 +154,12 @@ export const WORDS = {
   'A new best friend.': ['Bagong best friend.', 'Bag-ong best friend.'], 'A fresh beginning.': ['Bagong simula.', 'Bag-ong sinugdanan.'],
   'Find a companion, lend a hand, and be part of a community that puts paws first.': ['Maghanap ng kasama, tumulong, at maging bahagi ng komunidad na inuuna ang mga hayop.', 'Pangita og kauban, tabang, ug apil sa komunidad nga nag-una sa mga hayop.'],
   'Rooted in General Santos. United by care.': ['Mula sa General Santos. Pinag-isa ng malasakit.', 'Gikan sa General Santos. Gihiusa sa pag-atiman.'],
-  'Good to see you again': ['Masaya kaming makita ka ulit', 'Nalipay mi nga nakita ka pag-usab'],
+
   'Welcome to TagPaw-an': ['Welcome sa TagPaw-an', 'Welcome sa TagPaw-an'],
   'Sign in to track your adoption applications or stray reports. Rescuers and administrators sign in here too.': ['Mag-sign in para makita ang adoption application o mga report mo. Dito rin nagsa-sign in ang mga rescuer at administrator.', 'Mag-sign in aron makita ang imong adoption application o mga report. Dinhi sab mag-sign in ang mga rescuer ug administrator.'],
   'Email address': ['Email address', 'Email address'], 'Password': ['Password', 'Password'], 'Enter your password': ['I-type ang password mo', 'I-type ang imong password'],
   'Sign in to portal': ['Mag-sign in', 'Mag-sign in'], 'New to our community?': ['Bago ka ba rito?', 'Bag-o ka ba dinhi?'], 'Create an account': ['Gumawa ng account', 'Paghimo og account'], 'Back to pets': ['Bumalik sa mga alaga', 'Balik sa mga binuhi'],
-  'Join TagPaw-an': ['Sumali sa TagPaw-an', 'Apil sa TagPaw-an'], 'Create your account': ['Gumawa ng account', 'Paghimo og account'], 'Report strays, save pets and apply to adopt.': ['Mag-report, mag-save ng alaga at mag-apply para mag-adopt.', 'Mag-report, mag-save og binuhi ug mag-apply para mo-adopt.'],
+ 'Create your account': ['Gumawa ng account', 'Paghimo og account'], 'Report strays, save pets and apply to adopt.': ['Mag-report, mag-save ng alaga at mag-apply para mag-adopt.', 'Mag-report, mag-save og binuhi ug mag-apply para mo-adopt.'],
   'Full name': ['Buong pangalan', 'Tibuok ngalan'], 'Password (6+ characters)': ['Password (6 na letra o higit pa)', 'Password (6 ka letra o sobra pa)'], 'Create account': ['Gumawa ng account', 'Paghimo og account'], 'Already have one?': ['May account ka na?', 'Naa na kay account?'],
   'Check your email to confirm your account, then sign in.': ['Tingnan ang email mo para kumpirmahin ang account, tapos mag-sign in.', 'Tan-awa ang imong email aron kumpirmahon ang account, dayon mag-sign in.'],
   // donate
@@ -249,7 +249,7 @@ export const WORDS = {
   'This link does not work anymore': ['Hindi na gumagana ang link na ito', 'Dili na mogana kini nga link'],
   'It may be old, or it was used already. Ask for a new link and open the newest email.': ['Baka luma na ito o nagamit na. Humingi ng bagong link at buksan ang pinakabagong email.', 'Tingali daan na kini o nagamit na. Pangayo og bag-ong link ug ablihi ang pinakabag-o nga email.'],
   'Send a new link': ['Magpadala ng bagong link', 'Magpadala og bag-ong link'],
-  'Pet compatibility test': ['Match quiz', 'Match quiz'],
+
   'Find the pets that fit your life.': ['Hanapin ang mga alagang bagay sa buhay mo.', 'Pangitaa ang mga binuhi nga angay sa imong kinabuhi.'],
   '{n} quick questions about your home and routine. Your answers help match you with pets; the shelter makes the final decision.': ['{n} maikling tanong tungkol sa bahay at araw-araw mong gawain. Tinutulungan ka ng mga sagot mo na mahanap ang bagay na alaga; ang shelter ang may huling desisyon.', '{n} ka mubo nga pangutana bahin sa imong balay ug adlaw-adlaw nga buluhaton. Ang imong mga tubag makatabang sa pagpangita og angay nga binuhi; ang shelter ang adunay katapusang desisyon.'],
   'Welcome back.': ['Welcome ulit.', 'Welcome balik.'],
@@ -264,7 +264,7 @@ export const WORDS = {
   'Your answers give each pet a match score. The score supports the decision of the shelter. It never approves an adoption by itself.': ['Binibigyan ng mga sagot mo ng match score ang bawat alaga. Tulong ang score sa desisyon ng shelter. Hindi nito inaaprubahan nang mag-isa ang adoption.', 'Ang imong mga tubag maghatag og match score sa matag binuhi. Tabang ang score sa desisyon sa shelter. Dili kini maka-aprobar sa adoption nga mag-inusara.'],
   'No results yet': ['Wala pang resulta', 'Wala pay resulta'],
   'Take the quiz': ['Sagutan ang quiz', 'Tubaga ang quiz'],
-  'Your results': ['Mga resulta mo', 'Imong mga resulta'],
+
   'Pets that match you': ['Mga alagang bagay sa iyo', 'Mga binuhi nga angay nimo'],
   'No matches right now': ['Walang bagay sa ngayon', 'Walay angay karon'],
   'We added 2 short questions about your home, so your matches are safe for everyone.': ['Nagdagdag kami ng 2 maikling tanong tungkol sa bahay mo para ligtas ang mga match sa lahat.', 'Nagdugang mi og 2 ka mubo nga pangutana bahin sa imong balay aron luwas ang mga match sa tanan.'],
@@ -478,7 +478,7 @@ export const WORDS = {
   'You are offline': ['Wala kang internet', 'Wala kay internet'],
   'Your dashboard opens again when you are online. You can still write a stray report now.': ['Magbubukas ulit ang dashboard mo kapag may internet ka na. Puwede ka pa ring gumawa ng report ngayon.', 'Moabli pag-usab ang imong dashboard kung naa na kay internet. Makahimo gihapon ka og report karon.'],
   'This account is deactivated. Contact the shelter.': ['Naka-deactivate ang account na ito. Makipag-ugnayan sa shelter.', 'Na-deactivate kini nga account. Kontaka ang shelter.'],
-  'Your little corner of kindness': ['Ang munting lugar mo ng kabutihan', 'Ang imong gamay nga dapit sa kaayo'],
+
   'Welcome back, {a}.': ['Welcome ulit, {a}.', 'Welcome balik, {a}.'],
   'A future best friend, a little care, and your next steps, all in one place.': ['Magiging best friend, kaunting alaga, at mga susunod mong hakbang, nasa iisang lugar.', 'Umaabot nga best friend, gamay nga atiman, ug ang imong sunod nga lakang, sa usa ka dapit.'],
   'Browse pets': ['Tumingin ng mga alaga', 'Tan-awa ang mga binuhi'],
@@ -699,7 +699,7 @@ export const WORDS = {
   '{a} will not adopt {b}?': ['Hindi ia-adopt ni {a} si {b}?', 'Dili i-adopt ni {a} si {b}?'],
   'This closes the application. {a} stays available for other families.': ['Isinasara nito ang application. Mananatiling available si {a} para sa ibang pamilya.', 'Kini mosirado sa application. Magpabilin nga available si {a} para sa laing pamilya.'],
   'Close application': ['Isara ang application', 'Siradoi ang application'],
-  'Review pet adoption application': ['I-review ang adoption application', 'I-review ang adoption application'],
+
   'Adoption review': ['Pag-review ng adoption', 'Pag-review sa adoption'],
   'Approve the applicant, hold the meet and greet, then confirm if the adoption goes ahead.': ['Aprubahan ang applicant, gawin ang meet and greet, tapos kumpirmahin kung tuloy ang adoption.', 'Aprobahi ang applicant, himoa ang meet and greet, dayon kumpirmaha kung padayon ang adoption.'],
   'Export CSV': ['I-export ang CSV', 'I-export ang CSV'],
@@ -762,7 +762,7 @@ export const WORDS = {
   'Verify': ['Kumpirmahin', 'Kumpirmaha'],
   'No donations yet.': ['Wala pang donasyon.', 'Wala pay donasyon.'],
   'Rescue hotspot map': ['Mapa ng rescue hotspot', 'Mapa sa rescue hotspot'],
-  'Where animals need help': ['Kung saan may hayop na nangangailangan', 'Asa ang mga hayop nga nanginahanglan'],
+
   'Select a pin or a report to see its photo and details, then dispatch a field rescuer.': ['Pumili ng pin o report para makita ang litrato at detalye, tapos magpadala ng field rescuer.', 'Pili og pin o report aron makita ang litrato ug detalye, dayon pagpadala og field rescuer.'],
   'Filter': ['Filter', 'Filter'],
   'Clear filters': ['Alisin ang mga filter', 'Tangtanga ang mga filter'],
@@ -773,7 +773,7 @@ export const WORDS = {
   'No incident matches these filters.': ['Walang insidenteng tumugma sa mga filter.', 'Walay insidente nga nitugma sa mga filter.'],
   'No stray reports yet.': ['Wala pang report ng hayop na gala.', 'Wala pay report sa hayop nga laaw.'],
   'Move {a} to the archive? Visitors will no longer see this pet. You can restore it later.': ['Ilipat si {a} sa archive? Hindi na siya makikita ng mga bisita. Maibabalik mo siya mamaya.', 'Ibalhin si {a} sa archive? Dili na siya makita sa mga bisita. Mabalik nimo siya unya.'],
-  'Manage pet information': ['Pamahalaan ang impormasyon ng alaga', 'Dumalaha ang impormasyon sa binuhi'],
+
   'Pets and medical records': ['Mga alaga at medical record', 'Mga binuhi ug medical record'],
   'Add pet': ['Magdagdag ng alaga', 'Pagdugang og binuhi'],
   'Search pets by name': ['Hanapin ang alaga sa pangalan', 'Pangitaa ang binuhi sa ngalan'],
@@ -847,7 +847,7 @@ export const WORDS = {
   'Audit trail': ['Audit trail', 'Audit trail'],
   'Open log': ['Buksan ang log', 'Ablihi ang log'],
   'Every action is logged': ['Nakatala ang bawat gawain', 'Natala ang matag buhat'],
-  'Manage user accounts and system settings': ['Pamahalaan ang mga user at setting ng system', 'Dumalaha ang mga user ug setting sa system'],
+
   'Users and settings': ['Mga user at setting', 'Mga user ug setting'],
   'Export reports': ['I-export ang mga report', 'I-export ang mga report'],
   'User accounts': ['Mga user account', 'Mga user account'],
@@ -865,7 +865,7 @@ export const WORDS = {
   'Matching weights': ['Timbang ng matching', 'Timbang sa matching'],
   'Relative importance when scoring a pet against a quiz. They are normalised, so they do not have to total 100.': ['Halaga ng bawat bagay sa pag-score ng alaga sa quiz. Inaayos ito ng system, kaya hindi kailangang 100 ang kabuuan.', 'Kabililhon sa matag butang sa pag-score sa binuhi sa quiz. Gi-ayos kini sa system, busa dili kinahanglan 100 ang kinatibuk-an.'],
   'Save settings': ['I-save ang mga setting', 'I-save ang mga setting'],
-  'Review volunteer application': ['I-review ang volunteer application', 'I-review ang volunteer application'],
+
   'Volunteer review': ['Pag-review ng volunteer', 'Pag-review sa volunteer'],
   'Field rescue volunteers get dispatches once approved. Shelter care volunteers keep a normal account, so contact them about their first day.': ['Nakakatanggap ng dispatch ang mga field rescue volunteer kapag naaprubahan. Karaniwang account pa rin ang sa shelter care volunteer, kaya kontakin sila tungkol sa unang araw nila.', 'Makadawat og dispatch ang mga field rescue volunteer kung maaprobahan. Ordinaryong account gihapon ang sa shelter care volunteer, busa kontaka sila bahin sa ilang unang adlaw.'],
   'Rejection reason (only if rejecting)': ['Dahilan ng pagtanggi (kung tatanggihan lang)', 'Rason sa pagbalibad (kung balibaran lang)'],
@@ -1012,4 +1012,5 @@ export const WORDS = {
   'You applied to adopt {a}': ['Nag-apply ka para i-adopt si {a}', 'Nag-apply ka aron i-adopt si {a}'],
   'This report': ['Ang report na ito', 'Kini nga report'], 'Earlier report {a}': ['Naunang report {a}', 'Naunang report {a}'],
   'Animal type': ['Uri ng hayop', 'Klase sa hayop'],
+  'See every donation recorded on the site. Check that the money arrived, then choose Verify or Reject.': ['Tingnan ang lahat ng donasyong naitala sa site. Siguraduhing dumating ang pera, tapos pindutin ang Kumpirmahin o Tanggihan.', 'Tan-awa ang tanang donasyon nga natala sa site. Siguroha nga niabot ang kwarta, dayon pinduta ang Kumpirmaha o Balibari.'],
 };

@@ -43,7 +43,6 @@ export function SignIn() {
       <AuthArt />
       <form className="authform" onSubmit={submit}>
         <img className="authlogo" src={logoUrl} alt="TagPaw-an" />
-        <span className="eyebrow">{tr('Good to see you again')}</span>
         <h1>{tr('Welcome to TagPaw-an').replace('w-an', 'w-\u2060an')}</h1>
         <p>{tr('Sign in to track your adoption applications or stray reports. Rescuers and administrators sign in here too.')}</p>
         <Field2 label={tr('Email address')} icon="mail" type="email" required placeholder="you@example.com" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
@@ -75,7 +74,6 @@ export function SignUp() {
     <div className="authpage">
       <AuthArt />
       <form className="authform" onSubmit={submit}>
-        <span className="eyebrow">{tr('Join TagPaw-an')}</span>
         <h1>{tr('Create your account')}</h1>
         <p>{tr('Report strays, save pets and apply to adopt.')}</p>
         <Field2 label={tr('Full name')} required placeholder="Alex Reyes" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} />

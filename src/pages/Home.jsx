@@ -79,7 +79,6 @@ export default function Home() {
       <div>
         <div className="hero">
           <div className="copy">
-            <span className="eyebrow"><Icon name="paw" size={14} /> {tr('Small paws. Big possibilities.')}</span>
             <h1>{tr('Find your new best friend with')} <span>TagPaw-an</span></h1>
             <p>{tr('Meet loving pets looking for a safe home and a second chance.')}</p>
             {pets.length > 0 && <p className="counts"><button type="button" className="linkbtn" onClick={() => goFilter('All')}>{tr(waiting === 1 ? '1 pet is waiting for a home' : '{n} pets are waiting for a home', { n: waiting })}</button>

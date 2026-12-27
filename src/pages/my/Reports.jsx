@@ -17,7 +17,7 @@ export default function Reports() {
   const shown = all.filter(GROUPS[tab]);
   return (
     <div className="page">
-      <div className="pagehead"><div><span className="eyebrow">{tr('Your kindness, on record')}</span><h1>{tr('My stray reports')}</h1><p className="sub">{tr('See what happened to every animal you reported.')}</p></div><button className="btn primary" onClick={() => setForm(true)}>{tr('Report a stray')} +</button></div>
+      <div className="pagehead"><div><h1>{tr('My stray reports')}</h1><p className="sub">{tr('See what happened to every animal you reported.')}</p></div><button className="btn primary" onClick={() => setForm(true)}>{tr('Report a stray')} +</button></div>
       <Err error={error} />
       <Chips items={Object.keys(GROUPS).map((g) => [g, `${g} ${all.filter(GROUPS[g]).length}`])} value={tab} onChange={setTab} />
       {!d ? <p>{tr('Loading…')}</p> : shown.map((r) => (

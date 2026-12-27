@@ -29,7 +29,7 @@ export default function HotspotMap() {
   return (
     <>
       <div className="hot">
-        <div className="row between"><div><span className="eyebrow">{tr('Rescue hotspot map')}</span><h1>{tr('Where animals need help')}</h1><p>{tr('Select a pin or a report to see its photo and details, then dispatch a field rescuer.')}</p></div>
+        <div className="row between"><div><h1>{tr('Rescue hotspot map')}</h1><p>{tr('Select a pin or a report to see its photo and details, then dispatch a field rescuer.')}</p></div>
           <button className="btn" onClick={() => downloadCsv('stray-reports.csv', rows.map((r) => ({ code: code(r.id), animal: r.animal_type, condition: r.condition, barangay: r.barangay, address: r.address, status: r.status, possible_duplicate_of: r.duplicate_of ? code(r.duplicate_of) : '', rescuer: r.rescuer?.full_name, reported: r.created_at })))}>{tr('Export CSV')}</button></div>
         <Err error={error} />
         <section className="card hotbar" aria-label={tr('Filter')}>

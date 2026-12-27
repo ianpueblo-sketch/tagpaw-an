@@ -20,7 +20,7 @@ export default function Saved() {
   async function remove(p) { await supabase.from('saved_pets').delete().eq('user_id', profile.id).eq('pet_id', p.id); load(); }
   return (
     <div className="page">
-      <div className="pagehead"><div><span className="eyebrow">{tr('A few familiar faces')}</span><h1>{tr('Saved pets')}</h1><p className="sub">{tr('Compare the pets you like, side by side, before you apply.')}</p></div><Link className="btn primary" to="/">{tr('Find more pets')}</Link></div>
+      <div className="pagehead"><div><h1>{tr('Saved pets')}</h1><p className="sub">{tr('Compare the pets you like, side by side, before you apply.')}</p></div><Link className="btn primary" to="/">{tr('Find more pets')}</Link></div>
       <Err error={error} />
       <div className="row"><Seg items={['All', 'Dogs', 'Cats']} value={sp} onChange={setSp} /><label className="check"><input type="checkbox" checked={ready} onChange={(e) => setReady(e.target.checked)} />{tr('Ready for adoption only')}</label></div>
       {!d ? <p>{tr('Loading…')}</p> : <div className="grid g3">{shown.map((p) => (
