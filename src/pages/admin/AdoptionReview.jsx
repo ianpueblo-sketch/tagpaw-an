@@ -74,7 +74,7 @@ export default function AdoptionReview() {
 
   return (
     <>
-      <div className="pagehead"><div><span className="eyebrow">{tr('Review pet adoption application')}</span><h1>{tr('Adoption review')}</h1><p>{tr('Approve the applicant, hold the meet and greet, then confirm if the adoption goes ahead.')}</p></div>
+      <div className="pagehead"><div><h1>{tr('Adoption review')}</h1><p>{tr('Approve the applicant, hold the meet and greet, then confirm if the adoption goes ahead.')}</p></div>
         <button className="btn" disabled={!rows.length} onClick={exportCsv}>{tr('Export CSV')}</button></div>
       <Chips items={Object.keys(TABS).map((s) => [s, `${s} ${rows.filter(TABS[s]).length}`])} value={tab} onChange={(v) => { setTab(v); setSel(null); }} />
       <div className="split">

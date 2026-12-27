@@ -41,7 +41,7 @@ export default function UsersSettings() {
   }
   return (
     <>
-      <div className="row between"><div><span className="eyebrow">{tr('Manage user accounts and system settings')}</span><h1>{tr('Users and settings')}</h1></div>
+      <div className="row between"><div><h1>{tr('Users and settings')}</h1></div>
         <button className="btn" onClick={() => downloadCsv('users.csv', users.map((u) => ({ name: u.full_name, role: u.role, active: u.active, joined: u.created_at })))}>{tr('Export reports')}</button></div>
       <div className="split">
         <div className="card scroll"><h3>{tr('User accounts')}</h3><table className="table"><tbody>

@@ -24,7 +24,7 @@ export default function Track() {
   const go = (e) => { e.preventDefault(); const c = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (c) nav(`/track/${c}`); };
   return (
     <div className="wrap stack" style={{ paddingTop: 40, maxWidth: 760 }}>
-      <div><span className="eyebrow">{tr('Stray reports')}</span><h1>{tr('Track a report')}</h1><p>{tr('Type the code you got after you sent the report.')}</p></div>
+      <div><h1>{tr('Track a report')}</h1><p>{tr('Type the code you got after you sent the report.')}</p></div>
       <form className="card" onSubmit={go}><Field label={tr('Tracking code')}><input className="codein" value={v} maxLength={12} autoCapitalize="characters" autoComplete="off" placeholder={tr('8 letters and numbers')} onChange={(e) => setV(e.target.value)} /></Field>
         <button className="btn primary" style={{ alignSelf: 'flex-start' }} disabled={!v.trim()}>{tr('See the status')}</button></form>
       <Err error={error && tr(error.message || String(error))} />

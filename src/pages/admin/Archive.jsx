@@ -36,7 +36,7 @@ export default function Archive() {
   const rows = (data[kind] || []).map((r) => ({ r, ...KINDS[kind].row(r) })).filter((x) => `${x.name} ${x.sub}`.toLowerCase().includes(q.toLowerCase()));
   return (
     <>
-      <div><span className="eyebrow">{tr('Archive')}</span><h1>{tr('Archived records')}</h1><p>{tr('Finished or old records are kept here. Nothing is deleted, and you can bring a record back any time.')}</p></div>
+      <div><h1>{tr('Archived records')}</h1><p>{tr('Finished or old records are kept here. Nothing is deleted, and you can bring a record back any time.')}</p></div>
       <Chips items={Object.keys(KINDS).map((k) => [k, `${k} ${data[k]?.length ?? 0}`])} value={kind} onChange={setKind} />
       <Err error={error} />
       <div className="card"><input aria-label={tr('Search the archive')} placeholder={tr('Search this list')} value={q} onChange={(e) => setQ(e.target.value)} />

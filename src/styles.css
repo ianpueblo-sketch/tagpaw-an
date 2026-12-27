@@ -66,7 +66,7 @@ textarea{min-height:90px;resize:vertical}
 .sechead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
 .petcard{background:#fff;border:1px solid var(--border);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;color:inherit;transition:.15s}
 .petcard:hover{border-color:var(--teal);transform:translateY(-2px)}
-.ph{aspect-ratio:16/11;background:linear-gradient(135deg,#d6ecf8,#b4dbef);display:flex;align-items:center;justify-content:center;color:rgba(15,76,129,.35);overflow:hidden;position:relative}
+.ph{aspect-ratio:16/11;background:#d6ecf8;display:flex;align-items:center;justify-content:center;color:rgba(15,76,129,.35);overflow:hidden;position:relative}
 .ph img,.petph img{width:100%;height:100%;object-fit:cover}
 .petcard .badge{position:absolute;left:12px;top:12px;background:#fff;border-radius:999px;padding:5px 12px;font-size:calc(12.5px*var(--fs));font-weight:800;letter-spacing:.06em;color:var(--blue);text-transform:uppercase}
 .petcard .heart{position:absolute;right:12px;top:12px;width:34px;height:34px;border-radius:50%;background:#fff;border:0;color:var(--blue);display:flex;align-items:center;justify-content:center;cursor:pointer}
@@ -75,7 +75,7 @@ textarea{min-height:90px;resize:vertical}
 .petcard .name{display:flex;justify-content:space-between;align-items:baseline}.petcard .name h3{font-size:calc(20px*var(--fs))}.petcard .name span{font-size:calc(13px*var(--fs));color:var(--muted)}
 .petcard .more{display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:calc(14px*var(--fs));color:var(--ink);margin-top:4px}
 .traits{display:flex;gap:6px;flex-wrap:wrap}.traits span{background:var(--gray);color:var(--muted);font-size:calc(12.5px*var(--fs));padding:3px 10px;border-radius:999px}
-.petph{width:100%;aspect-ratio:4/3;border-radius:28px;background:linear-gradient(135deg,#d6ecf8,#b4dbef);overflow:hidden;display:flex;align-items:center;justify-content:center;color:rgba(15,76,129,.35)}
+.petph{width:100%;aspect-ratio:4/3;border-radius:28px;background:#d6ecf8;overflow:hidden;display:flex;align-items:center;justify-content:center;color:rgba(15,76,129,.35)}
 .stat{font-size:calc(32px*var(--fs));font-weight:800;color:var(--blue);line-height:1.1}
 .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}.bar>i{display:block;height:100%;background:var(--blue);border-radius:99px}
 .bar.teal>i{background:var(--teal)}

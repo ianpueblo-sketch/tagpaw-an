@@ -38,7 +38,7 @@ export default function VolunteerReview() {
   const archive = () => change({ archived_at: now() }, `Archived volunteer application: ${name}`);
   return (
     <>
-      <div><span className="eyebrow">{tr('Review volunteer application')}</span><h1>{tr('Volunteer review')}</h1><p>{tr('Field rescue volunteers get dispatches once approved. Shelter care volunteers keep a normal account, so contact them about their first day.')}</p></div>
+      <div><h1>{tr('Volunteer review')}</h1><p>{tr('Field rescue volunteers get dispatches once approved. Shelter care volunteers keep a normal account, so contact them about their first day.')}</p></div>
       <Chips items={['Submitted', 'Approved', 'Rejected'].map((s) => [s, `${s} ${rows.filter((r) => r.status === s).length}`])} value={tab} onChange={(v) => { setTab(v); setSel(null); }} />
       <div className="split">
         <div className="card"><h3>{tr('Queue')}</h3>

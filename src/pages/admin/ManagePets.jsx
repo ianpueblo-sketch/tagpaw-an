@@ -70,7 +70,7 @@ export default function ManagePets() {
   const set = (k) => (v) => setEdit({ ...edit, [k]: v });
   return (
     <>
-      <div className="row between"><div><span className="eyebrow">{tr('Manage pet information')}</span><h1>{tr('Pets and medical records')}</h1></div><button className="btn primary" onClick={() => pick({ ...BLANK })}>{tr('Add pet')} +</button></div>
+      <div className="row between"><div><h1>{tr('Pets and medical records')}</h1></div><button className="btn primary" onClick={() => pick({ ...BLANK })}>{tr('Add pet')} +</button></div>
       <div className="row"><input className="petsearch" type="search" aria-label={tr('Search pets by name')} placeholder={tr('Search by name')} value={q} onChange={(e) => setQ(e.target.value)} /><Seg items={['All', 'Dogs', 'Cats']} value={sp} onChange={setSp} /></div>
       <Chips items={['All', ...PET_STATUSES].map((s) => [s, `${s} ${s === 'All' ? found.length : found.filter((p) => p.status === s).length}`])} value={filter} onChange={setFilter} />
       <div className="split">

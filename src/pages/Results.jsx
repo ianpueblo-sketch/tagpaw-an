@@ -31,7 +31,7 @@ export default function Results() {
   const noPets = test.homePets === 'no';
   return (
     <div className="wrap stack" style={{ paddingTop: 40 }}>
-      <span className="eyebrow">{tr('Your results')}</span><h1>{tr(shown.length ? 'Pets that match you' : 'No matches right now')}</h1>
+      <h1>{tr(shown.length ? 'Pets that match you' : 'No matches right now')}</h1>
       {!(test.homePets && test.allergy) && <div className="notice">{tr('We added 2 short questions about your home, so your matches are safe for everyone.')} <Link to="/quiz?edit=1"><b>{tr('Answer them')}</b></Link></div>}
       {test.homePets === 'unsure' && <div className="notice">{tr('Please ask if pets are allowed in your home before you apply. The shelter will ask you about it.')}</div>}
       {noPets && <div className="card"><h3>{tr('Pets are not allowed where you live')}</h3><p>{tr('We cannot match you with a pet for now, because the pet may have to be given up later. If the rule changes or you move, update your answer.')}</p><p>{tr('You can still help:')} <Link to="/volunteer"><b>{tr('Be a volunteer')}</b></Link> · <Link to="/dashboard/support"><b>{tr('Support the shelter')}</b></Link></p></div>}

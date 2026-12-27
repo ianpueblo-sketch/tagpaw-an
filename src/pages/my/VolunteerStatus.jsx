@@ -10,7 +10,7 @@ export default function VolunteerStatus() {
   const at = v ? (v.status === 'Submitted' ? 2 : 4) : 0;
   return (
     <div className="page">
-      <div className="pagehead"><div><span className="eyebrow">{tr('Be a volunteer')}</span><h1>{tr('Volunteer application')}</h1><p className="sub">{tr('Check where your application stands and what happens next.')}</p></div></div>
+      <div className="pagehead"><div><h1>{tr('Volunteer application')}</h1><p className="sub">{tr('Check where your application stands and what happens next.')}</p></div></div>
       <Err error={error} />
       {!d ? <p>{tr('Loading…')}</p> : !v ? <div className="card"><h3>{tr('You have not applied yet')}</h3><p>{tr('Volunteers rescue strays in the field or care for the animals at the shelter.')}</p><Link className="btn primary" style={{ alignSelf: 'flex-start' }} to="/volunteer">{tr('Apply to volunteer')}</Link></div> : <>
         <div className="card">
