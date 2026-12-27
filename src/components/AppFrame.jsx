@@ -93,7 +93,7 @@ export default function AppFrame() {
           </div>
           {role !== 'admin' && <div className="helpbox"><Icon name="heart" size={18} /><b>{tr('We\'re here to help.')}</b><p>{tr('Questions about adopting or a report you shared? Reach out to the shelter.')}</p></div>}
         </aside>
-        {open && <div className="scrim" onClick={() => setOpen(false)} />}
+        {open && <div className="scrim" role="presentation" onClick={() => setOpen(false)} />}
         <main className="app-main"><Outlet context={{ first }} /></main>
       </div>
       <footer className="appfoot"><span>{tr('For the love of paws. For a kinder community.')}</span><span>{tr('Privacy & terms')}</span></footer>

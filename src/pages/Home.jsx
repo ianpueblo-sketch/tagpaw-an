@@ -44,6 +44,8 @@ function Section({ eyebrow, title, pets, badge, saved, onSave, extra, speciesFil
   );
 }
 
+const Tile = ({ icon, title, sub, onClick }) => <button className="tile" onClick={onClick}><span className="ic"><Icon name={icon} size={20} /></span><span><b>{title}</b><small>{sub}</small></span><span className="go"><Icon name="up" size={14} /></span></button>;
+
 export default function Home() {
   const tr = useT();
   const { profile } = useAuth();
@@ -70,7 +72,6 @@ export default function Home() {
   const thisMonth = adopted.filter((p) => p.adopted_at && new Date(p.adopted_at) >= month).length;
   const [filter, setFilter] = useState('All');
   const goFilter = (f) => { setFilter(f); readyRef.current?.scrollIntoView({ behavior: 'smooth' }); };
-  const Tile = ({ icon, title, sub, onClick }) => <button className="tile" onClick={onClick}><span className="ic"><Icon name={icon} size={20} /></span><span><b>{title}</b><small>{sub}</small></span><span className="go"><Icon name="up" size={14} /></span></button>;
 
   return (
     <div className="wrap stack" style={{ gap: 44 }}>

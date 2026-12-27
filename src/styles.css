@@ -308,3 +308,5 @@ html.big{--fs:1.2}
 @media(max-width:1000px){.topbar .langmenu{display:none}.sidenav .langmenu{display:block}}
 @media(max-width:560px){.steps{grid-auto-flow:row;grid-auto-columns:auto}}
 .steps div{min-width:0;overflow-wrap:break-word}.qrow{flex-wrap:wrap}.qrow .grow{flex:1 1 200px}
+.modal:focus{outline:none}
+.kvbtn{width:100%;border:0;background:none;padding:0;font-family:inherit;color:inherit;text-align:left;cursor:pointer}.kvbtn:disabled{cursor:default;opacity:1}

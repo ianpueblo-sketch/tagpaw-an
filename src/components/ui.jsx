@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { tr, trLine } from '../i18n';
 import Icon from './Icon';
 
@@ -11,7 +11,15 @@ export const statusKind = (s) => ({ 'Ready for Adoption': 'green', Approved: 'gr
 
 export function Modal({ onClose, children, wide }) {
   useEffect(() => { const k = (e) => e.key === 'Escape' && onClose(); window.addEventListener('keydown', k); return () => window.removeEventListener('keydown', k); }, [onClose]);
-  return <div className="modal-bg" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true">{children}</div></div>;
+  // the keyboard and screen readers go into the pop-up when it opens, and back to the button when it closes
+  const box = useRef(null);
+  useEffect(() => {
+    const from = document.activeElement, el = box.current, title = el.querySelector('h1,h2,h3');
+    if (title) el.setAttribute('aria-label', title.textContent);
+    if (!el.contains(from)) el.focus({ preventScroll: true });
+    return () => { if (from?.isConnected) from.focus({ preventScroll: true }); };
+  }, []);
+  return <div className="modal-bg" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}><div className={`modal ${wide ? 'wide' : ''}`} role="dialog" aria-modal="true" tabIndex={-1} ref={box}>{children}</div></div>;
 }
 
 export const Field = ({ label, children }) => <label className="f">{tr(label)}{children}</label>;
@@ -40,10 +48,12 @@ export function Seg({ items, value, onChange }) {
   return <div className="seg">{items.map((i) => { const [v, l] = Array.isArray(i) ? i : [i, i]; return <button key={v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{lab(l)}</button>; })}</div>;
 }
 
-export const Toggle = ({ on, onChange }) => <button type="button" className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} aria-pressed={on}><i /></button>;
+export const Toggle = ({ on, onChange, label }) => <button type="button" aria-label={tr(label)} className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} aria-pressed={on}><i /></button>;
 
 export const Err = ({ error }) => (error ? <div className="err">{trLine(error.message || String(error))}</div> : null);
 
 export function Toast({ text }) { return text ? <div className="toast">{trLine(text)}</div> : null; }
 
 export const Thumb = ({ pet, size = 52 }) => <span className="thumb" style={{ width: size, height: size }}>{pet?.photo_url ? <img src={pet.photo_url} alt="" /> : <Icon name={pet?.species === 'Cat' ? 'cat' : 'paw'} size={size * 0.45} />}</span>;
+
+export const Stat = ({ icon, n, l, s }) => <div className="statcard"><span className="ic"><Icon name={icon} size={18} /></span><div className="n">{n}</div><div><div className="l">{tr(l)}</div><small>{tr(s)}</small></div></div>;

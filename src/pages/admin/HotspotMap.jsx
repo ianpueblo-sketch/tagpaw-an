@@ -8,7 +8,7 @@ import IncidentModal, { REPORT_SELECT } from '../../components/IncidentModal';
 
 const STATUSES = ['Reported', 'Verified', 'Dispatched', 'Pending', 'Ongoing', 'Rescued', 'Cancelled'];
 const DAYS = [['0', 'All time'], ['1', 'Last 24 hours'], ['7', 'Last 7 days'], ['30', 'Last 30 days']];
-const CLEAR = { status: '', barangay: '', condition: '', animal: '', days: '0' };
+const CLEAR = { status: '', barangay: '', condition: '', animal: '', days: '0', since: 0 };
 
 export default function HotspotMap() {
   const [all, setAll] = useState([]);
@@ -23,7 +23,7 @@ export default function HotspotMap() {
   useEffect(() => { load(); }, [load]);
   const rows = useMemo(() => all.filter((r) =>
     (!f.status || r.status === f.status) && (!f.barangay || r.barangay === f.barangay) && (!f.condition || r.condition === f.condition) && (!f.animal || r.animal_type === f.animal) &&
-    (f.days === '0' || new Date(r.created_at) >= new Date(Date.now() - Number(f.days) * 864e5))), [all, f]);
+    new Date(r.created_at) >= f.since), [all, f]);
   const sel = (k, opts, label) => <Field label={tr(label)}><select value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })}><option value="">{tr('All')}</option>{opts.map((o) => <option key={o} value={o}>{tr(o)}</option>)}</select></Field>;
   const changed = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); load(); };
   return (
@@ -38,7 +38,7 @@ export default function HotspotMap() {
           <div className="card sm"><div className="row between"><h3>{tr('Filter')}</h3><button className="linkbtn" onClick={() => setF(CLEAR)}>{tr('Clear filters')}</button></div>
             <div className="filters">
               {sel('status', STATUSES, 'Status')}{sel('barangay', BARANGAYS, 'Barangay')}{sel('condition', CONDITIONS, 'Condition')}{sel('animal', ['Dog', 'Cat'], 'Animal type')}
-              <Field label={tr('Date reported')}><select value={f.days} onChange={(e) => setF({ ...f, days: e.target.value })}>{DAYS.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select></Field>
+              <Field label={tr('Date reported')}><select value={f.days} onChange={(e) => setF({ ...f, days: e.target.value, since: e.target.value === '0' ? 0 : Date.now() - Number(e.target.value) * 864e5 })}>{DAYS.map(([v, l]) => <option key={v} value={v}>{tr(l)}</option>)}</select></Field>
             </div></div>
           <div className="card"><div className="row between"><h3>{tr('Incident list')}</h3><span className="small muted">{tr('{a} of {b} shown', { a: rows.length, b: all.length })}</span></div>
             <div>{rows.map((r) => <button key={r.id} className="item" onClick={() => setOpen(r)}><Thumb pet={{ photo_url: r.photo_url, species: r.animal_type }} /><span className="grow"><b>{tr(r.animal_type)} · {r.barangay}</b><p className="small">{code(r.id)} · {tr(r.condition)} · {fmtDate(r.created_at)}</p>{maybeDuplicate(r) && <Pill kind="warn">{tr('Possible duplicate')}</Pill>}</span><Pill kind={statusKind(r.status)}>{tr(r.status)}</Pill></button>)}</div>

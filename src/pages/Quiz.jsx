@@ -75,7 +75,7 @@ export default function Quiz() {
         <div className="stack qside">
           <div className="qsum">
             <h3>{tr('Your answers so far')}</h3>
-            {QUIZ.map((x, i) => <div className="kv" key={x.key} onClick={() => a[x.key] && setStep(i)} style={{ cursor: a[x.key] ? 'pointer' : 'default' }}><span>{tr(x.short)}</span><b>{label(x) ? tr(label(x)) : i === step ? tr('Answering now') : '–'}</b></div>)}
+            {QUIZ.map((x, i) => <button type="button" className="kv kvbtn" key={x.key} disabled={!a[x.key]} onClick={() => setStep(i)}><span>{tr(x.short)}</span><b>{label(x) ? tr(label(x)) : i === step ? tr('Answering now') : '–'}</b></button>)}
           </div>
           <div className="qnote"><span className="eyebrow">{tr('How matching works')}</span><p className="small">{tr(q.why || 'Your answers give each pet a match score. The score supports the decision of the shelter. It never approves an adoption by itself.')}</p></div>
         </div>

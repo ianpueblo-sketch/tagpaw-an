@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { tr } from '../i18n';
 import { appStage, cap, code, fmtDate } from '../lib';
-import { Pill, PetPhoto, Seg, Thumb, statusKind } from '../components/ui';
+import { Pill, PetPhoto, Seg, Thumb, statusKind, Stat } from '../components/ui';
 import Icon from '../components/Icon';
 import { GreetPet } from '../components/Art';
 import ReportModal from '../components/ReportModal';
@@ -26,7 +26,6 @@ export default function Dashboard() {
     ...d.apps.map((a) => ({ t: a.created_at, icon: 'clipboard', title: tr('You applied to adopt {a}', { a: a.pets?.name }), sub: appStage(a) })),
     ...d.reports.map((r) => ({ t: r.created_at, icon: 'pin', title: 'Your stray report was received', sub: `${code(r.id)} · ${tr(r.animal_type)} · ${r.barangay} · ${tr(r.status === 'Reported' ? 'Awaiting review' : r.status)}` })),
   ].sort((a, b) => new Date(b.t) - new Date(a.t)).slice(0, 3);
-  const Stat = ({ icon, n, l, s }) => <div className="statcard"><span className="ic"><Icon name={icon} size={18} /></span><div className="n">{n}</div><div><div className="l">{tr(l)}</div><small>{tr(s)}</small></div></div>;
 
   return (
     <div className="page">

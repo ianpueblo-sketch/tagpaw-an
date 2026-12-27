@@ -129,7 +129,7 @@ export const yesNo = (v) => (v == null ? 'Unknown' : v ? 'Yes' : 'No');
 
 export async function getWeights() {
   const { data } = await supabase.from('settings').select('value').eq('key', 'matching_weights').maybeSingle();
-  return { ...DEFAULT_WEIGHTS, ...(data?.value || {}) };
+  return { ...DEFAULT_WEIGHTS, ...data?.value };
 }
 
 // ---------- finding an address on the map (OpenStreetMap Nominatim, no key needed) ----------

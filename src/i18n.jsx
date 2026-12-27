@@ -7,7 +7,8 @@ const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* works f
 const Ctx = createContext(null);
 
 // ---- translating ----
-let now = -1; // which column of WORDS is in use; -1 is English
+const column = (v) => ({ fil: 0, ceb: 1 })[v] ?? -1;
+let now = column(read('tagpaw-lang')); // which column of WORDS is in use; -1 is English
 const word = (s) => (now >= 0 && Object.hasOwn(WORDS, s) && WORDS[s][now]) || s;
 // tr('Sent {a}', { a: date }). App redraws everything when the language changes, so this works in any component.
 export function tr(s, vars) {
@@ -34,10 +35,8 @@ export function ViewProvider({ children }) {
   const [big, setBig] = useState(() => read('tagpaw-big') === '1');
   useEffect(() => { document.documentElement.lang = lang; write('tagpaw-lang', lang); }, [lang]);
   useEffect(() => { document.documentElement.classList.toggle('big', big); write('tagpaw-big', big ? '1' : '0'); }, [big]);
-  const value = useMemo(() => {
-    now = lang === 'fil' ? 0 : lang === 'ceb' ? 1 : -1;
-    return { lang, setLang, big, setBig, tr: (...a) => tr(...a) }; // a new function each time, so nothing keeps old words
-  }, [lang, big]);
+  // a new tr each time, so nothing keeps old words
+  const value = useMemo(() => ({ lang, setLang: (v) => { now = column(v); setLang(v); }, big, setBig, tr: (...a) => tr(...a) }), [lang, big]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

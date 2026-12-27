@@ -82,7 +82,6 @@ export default function ReportForm({ onClose, onDone }) {
     { q: 'Check your report', short: 'Check', miss: [!agree && 'your agreement'] },
   ].map((x) => ({ ...x, miss: x.miss.filter(Boolean) }));
   const at = Math.min(step, steps.length - 1), last = at === steps.length - 1, now = steps[at];
-  const missing = steps.flatMap((x) => x.miss);
   const go = (i, change = false) => { moved.current = true; setTried(false); setError(null); setBack(change); setStep(i); };
   // read the new question aloud for screen readers, and bring it into view
   useEffect(() => { if (moved.current) { head.current?.focus({ preventScroll: true }); head.current?.scrollIntoView({ block: 'nearest' }); } }, [at]);

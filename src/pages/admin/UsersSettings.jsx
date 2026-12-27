@@ -50,7 +50,7 @@ export default function UsersSettings() {
             <td><Pill kind={u.active ? 'green' : 'gray'}>{u.active ? tr('Active') : tr('Deactivated')}</Pill></td><td><button className="btn sm" onClick={() => toggleActive(u)}>{u.active ? tr('Deactivate') : tr('Reactivate')}</button></td></tr>)}
         </tbody></table></div>
         <div className="card"><h3>{tr('System settings')}</h3>
-          <div className="row between"><span>{tr('Donations module')}</span><Toggle on={flags.donations} onChange={(v) => setFlags({ ...flags, donations: v })} /></div>
+          <div className="row between"><span>{tr('Donations module')}</span><Toggle label="Donations module" on={flags.donations} onChange={(v) => setFlags({ ...flags, donations: v })} /></div>
           {rule && <><hr /><span className="eyebrow">{tr('Possible duplicate reports')}</span><p className="small">{tr('A new report is flagged when it is for the same kind of animal as an open report, within this distance and time. You decide if it really is the same animal.')}</p>
             <div className="formgrid"><Field label={tr('Distance (meters)')}><input type="number" min="1" value={rule.meters} onChange={(e) => setRule({ ...rule, meters: e.target.value })} /></Field><Field label={tr('Time (hours)')}><input type="number" min="1" value={rule.hours} onChange={(e) => setRule({ ...rule, hours: e.target.value })} /></Field></div></>}
           <hr /><span className="eyebrow">{tr('Matching weights')}</span><p className="small">{tr('Relative importance when scoring a pet against a quiz. They are normalised, so they do not have to total 100.')}</p>

@@ -1,7 +1,8 @@
 // Lets TagPaw-an open without a signal. It keeps only the site's own files and the font.
 // Supabase data (reports, contacts, applications) and map tiles are never stored here.
+// The build fills in the version and the empty list below (vite.config.js).
 const CACHE = 'tagpaw-__VERSION__';
-const FILES = __FILES__;
+const FILES = [];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k.startsWith('tagpaw-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 

@@ -10,7 +10,7 @@ const offline = () => ({
     const built = Object.keys(bundle).filter((f) => /\.(js|css)$/.test(f) || /logo-.*\.webp$/.test(f));
     const files = ['./', 'manifest.webmanifest', 'icon-192.png', 'favicon-32.png', ...built];
     const version = createHash('sha1').update(Object.keys(bundle).join() + readFileSync('sw.template.js') + readFileSync('index.html') + readFileSync('public/manifest.webmanifest')).digest('hex').slice(0, 10);
-    this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('sw.template.js', 'utf8').replace('__VERSION__', version).replace('__FILES__', JSON.stringify(files)) });
+    this.emitFile({ type: 'asset', fileName: 'sw.js', source: readFileSync('sw.template.js', 'utf8').replace('__VERSION__', version).replace('const FILES = [];', `const FILES = ${JSON.stringify(files)};`) });
   },
 });
 export default defineConfig({ plugins: [react(), offline()], base: process.env.VITE_BASE || '/' });

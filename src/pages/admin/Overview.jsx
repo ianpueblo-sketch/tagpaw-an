@@ -4,13 +4,15 @@ import { tr, trLine } from '../../i18n';
 import { supabase } from '../../supabase';
 import { useAuth } from '../../auth';
 import { PIN_COLORS, audit, cap, code, downloadCsv, fmtDate, fmtDay, initials, maybeDuplicate } from '../../lib';
-import { Pill, Thumb, Toast, statusKind } from '../../components/ui';
+import { Pill, Thumb, Toast, statusKind, Stat } from '../../components/ui';
 import Icon from '../../components/Icon';
 import { GreetPet } from '../../components/Art';
 import { IncidentMap } from '../../components/MapView';
 import IncidentModal, { REPORT_SELECT } from '../../components/IncidentModal';
 
 const greet = () => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; };
+
+const Pop = ({ label, n, max }) => <div className="stack" style={{ gap: 6 }}><div className="kv"><span>{tr(label)}</span><b>{n}</b></div><div className="bar"><i style={{ width: `${max ? Math.max(3, n / max * 100) : 0}%` }} /></div></div>;
 
 export default function Overview() {
   const { profile } = useAuth();
@@ -40,8 +42,6 @@ export default function Overview() {
   const changed = (t) => { setToast(t); setTimeout(() => setToast(''), 2600); load(); };
   async function markDonation(x, status) { await supabase.from('donations').update({ status }).eq('id', x.id); await audit(profile, `${status} donation of ₱${x.amount} from ${x.donor_name || 'anonymous'}`); load(); }
   const today = new Date().toLocaleDateString('en-CA'), due = d.checks.filter((x) => x.follow_up_at <= today);
-  const Stat = ({ icon, n, l, s }) => <div className="statcard"><span className="ic"><Icon name={icon} size={18} /></span><div className="n">{n}</div><div><div className="l">{tr(l)}</div><small>{tr(s)}</small></div></div>;
-  const Pop = ({ label, n, max }) => <div className="stack" style={{ gap: 6 }}><div className="kv"><span>{tr(label)}</span><b>{n}</b></div><div className="bar"><i style={{ width: `${max ? Math.max(3, n / max * 100) : 0}%` }} /></div></div>;
 
   return (
     <>

@@ -6,6 +6,13 @@ import { code, fmtDate } from '../lib';
 import { Pill, statusKind, Toast } from '../components/ui';
 import { IncidentMap } from '../components/MapView';
 
+const Item = ({ r, onOpen }) => (
+  <button type="button" className="item" onClick={onOpen}>
+    <div className="grow"><b>{code(r.id)} · {tr(r.animal_type)}</b><p className="small">{tr(r.condition)} · {r.barangay} · {fmtDate(r.created_at)}</p></div>
+    <Pill kind={statusKind(r.status)}>{tr(r.status)}</Pill>
+  </button>
+);
+
 export default function Rescuer() {
   const { profile } = useAuth();
   const [rows, setRows] = useState([]);
@@ -31,12 +38,6 @@ export default function Rescuer() {
   }
   const open = rows.filter((r) => r.status === 'Dispatched' && !r.rescuer_id);
   const mine = rows.filter((r) => r.rescuer_id === profile.id);
-  const Item = ({ r }) => (
-    <div className="item" onClick={() => setSel(r)}>
-      <div className="grow"><b>{code(r.id)} · {tr(r.animal_type)}</b><p className="small">{tr(r.condition)} · {r.barangay} · {fmtDate(r.created_at)}</p></div>
-      <Pill kind={statusKind(r.status)}>{tr(r.status)}</Pill>
-    </div>
-  );
 
   if (sel) {
     const r = rows.find((x) => x.id === sel.id) || sel;
@@ -66,8 +67,8 @@ export default function Rescuer() {
   return (
     <div className="wrap stack" style={{ paddingTop: 32 }}>
       <div><span className="eyebrow">{tr('Field rescuer')}</span><h1>{tr('Dispatches')}</h1><p>{tr('First rescuer to claim a dispatch gets the case.')}</p></div>
-      <div className="card"><h3>{tr('Open dispatches ({a})', { a: open.length })}</h3>{open.map((r) => <Item key={r.id} r={r} />)}{!open.length && <p>{tr('Nothing open right now.')}</p>}</div>
-      <div className="card"><h3>{tr('My cases ({a})', { a: mine.length })}</h3>{mine.map((r) => <Item key={r.id} r={r} />)}{!mine.length && <p>{tr('You have not claimed any dispatch yet.')}</p>}</div>
+      <div className="card"><h3>{tr('Open dispatches ({a})', { a: open.length })}</h3>{open.map((r) => <Item key={r.id} r={r} onOpen={() => setSel(r)} />)}{!open.length && <p>{tr('Nothing open right now.')}</p>}</div>
+      <div className="card"><h3>{tr('My cases ({a})', { a: mine.length })}</h3>{mine.map((r) => <Item key={r.id} r={r} onOpen={() => setSel(r)} />)}{!mine.length && <p>{tr('You have not claimed any dispatch yet.')}</p>}</div>
       <IncidentMap reports={[...open, ...mine]} />
       <Toast text={toast} />
     </div>
