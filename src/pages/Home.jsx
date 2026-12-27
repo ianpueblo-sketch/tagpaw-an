@@ -66,6 +66,7 @@ export default function Home() {
     setSaved(s);
   }
   const ready = pets.filter((p) => p.status === 'Ready for Adoption' && p.name.toLowerCase().includes(q.toLowerCase()));
+  const waiting = pets.filter((p) => p.status === 'Ready for Adoption').length;
   const adopted = pets.filter((p) => p.status === 'Adopted');
   const rescued = pets.filter((p) => p.source_report && p.status !== 'Adopted');
   const month = new Date(); month.setDate(1); month.setHours(0, 0, 0, 0);
@@ -81,11 +82,8 @@ export default function Home() {
             <span className="eyebrow"><Icon name="paw" size={14} /> {tr('Small paws. Big possibilities.')}</span>
             <h1>{tr('Find your new best friend with')} <span>TagPaw-an</span></h1>
             <p>{tr('Meet loving pets looking for a safe home and a second chance.')}</p>
-            <div className="stats">
-              <div><div className="stat">{adopted.length}</div><p className="small">{tr('pets adopted')}</p></div>
-              <div><div className="stat">{thisMonth}</div><p className="small">{tr('adopted this month')}</p></div>
-              <div><div className="stat">{pets.filter((p) => p.status === 'Ready for Adoption').length}</div><p className="small">{tr('ready for adoption')}</p></div>
-            </div>
+            {pets.length > 0 && <p className="counts"><button type="button" className="linkbtn" onClick={() => goFilter('All')}>{tr(waiting === 1 ? '1 pet is waiting for a home' : '{n} pets are waiting for a home', { n: waiting })}</button>
+              {adopted.length > 0 && <span>{tr(adopted.length === 1 ? '1 pet has been adopted' : '{n} pets have been adopted', { n: adopted.length })}{thisMonth > 0 && `, ${tr('{n} this month', { n: thisMonth })}`}.</span>}</p>}
           </div>
           <div className="art"><HeroArt /><span className="badge">{tr('Every pet deserves a place to belong.')}</span></div>
         </div>

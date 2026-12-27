@@ -41,7 +41,7 @@ export function Chips({ items, value, onChange }) {
 export const Bar = ({ value }) => <div className="bar"><i style={{ width: `${Math.max(4, value)}%` }} /></div>;
 
 export const PetPhoto = ({ pet, big, children }) => (
-  <div className={big ? 'petph' : 'ph'}>{pet.photo_url ? <img src={pet.photo_url} alt={pet.name} /> : <Icon name={pet.species === 'Cat' ? 'cat' : 'paw'} size={big ? 96 : 64} />}{children}</div>
+  <div className={big ? 'petph' : 'ph'}>{pet.photo_url ? <img src={pet.photo_url} alt={pet.name} /> : <span className="nophoto"><Icon name={pet.species === 'Cat' ? 'cat' : 'paw'} size={big ? 96 : 64} /><small>{tr('Photo coming soon')}</small></span>}{children}</div>
 );
 
 export function Seg({ items, value, onChange }) {
