@@ -38,6 +38,16 @@ npm install
 npm run dev
 ```
 
+## Check the code and the access rules
+```bash
+npm run lint
+npx playwright install chromium   # first time only
+npm test
+```
+The tests cover signing in and out, sign-up, forgot password, which role can open which page, and unsafe text. They use a stand-in for Supabase, so they never touch live data. GitHub runs them on every push, and the site is not updated if one fails.
+
+The pages a role can open are only for convenience. The database decides what each role can read or change. To test those rules, run `supabase/check-access.sql` in the SQL Editor: every row should say `ok = true`, and everything it does is undone. A database made before 27 December 2026 needs `supabase/update-security.sql` first; a new one needs it after `schema.sql` and the other update files.
+
 ## Make yourself the first admin
 Sign up in the app, then run in the SQL Editor:
 ```sql

@@ -1,0 +1,15 @@
+{
+  "plugins": ["react", "jsx-a11y", "unicorn", "oxc"],
+  "env": { "browser": true, "serviceworker": true, "es2024": true },
+  "categories": { "correctness": "error" },
+  "rules": {
+    "no-undef": "error",
+    "react/set-state-in-effect": "off",
+    "react/purity": "off",
+    "react-hooks/exhaustive-deps": "off",
+    "jsx-a11y/prefer-tag-over-role": "off",
+    "jsx-a11y/control-has-associated-label": "off"
+  },
+  "overrides": [{ "files": ["vite.config.js", "playwright.config.js", "tests/**"], "env": { "node": true } }],
+  "ignorePatterns": ["dist"]
+}

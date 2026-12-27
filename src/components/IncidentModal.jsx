@@ -1,3 +1,4 @@
+import { webLink } from '../safe';
 import { useEffect, useState } from 'react';
 import { tr } from '../i18n';
 import { supabase } from '../supabase';
@@ -44,7 +45,7 @@ export default function IncidentModal({ report: r, onClose, onChanged }) {
         </div>
       )}
       <div className="grid g2">
-        {r.photo_url ? <a href={r.photo_url} target="_blank" rel="noreferrer" title={tr('Open the full photo')}><img className="reportph" src={r.photo_url} alt={tr('Reported {a}', { a: r.animal_type.toLowerCase() })} /></a> : <div className="reportph none">{tr('No photo was sent with this report.')}</div>}
+        {r.photo_url ? <a href={webLink(r.photo_url)} target="_blank" rel="noreferrer" title={tr('Open the full photo')}><img className="reportph" src={r.photo_url} alt={tr('Reported {a}', { a: r.animal_type.toLowerCase() })} /></a> : <div className="reportph none">{tr('No photo was sent with this report.')}</div>}
         {r.lat != null ? <IncidentMap reports={[r]} height={260} /> : <div className="reportph none">{tr('No map pin was sent with this report.')}</div>}
       </div>
       <Answers rows={[['Condition', r.condition], ['Address or landmark', r.address || 'Not given'], ['Reported by', r.reporter?.full_name || (r.contact ? `${r.contact.name} (guest)` : 'Unknown')], ...(r.contact ? [['Mobile number', r.contact.phone]] : []), ['Tracking code', r.tracking_code || 'None'], ['Reported on', fmtDate(r.created_at)], ['Field rescuer', r.rescuer?.full_name || 'Not assigned yet'], ['Last update', fmtDate(r.updated_at)]]} />

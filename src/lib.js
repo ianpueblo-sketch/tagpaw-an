@@ -1,3 +1,4 @@
+import { toCsv } from './safe';
 import { supabase } from './supabase';
 
 export const BARANGAYS = ['Apopong', 'Baluan', 'Batomelong', 'Buayan', 'Bula', 'Calumpang', 'City Heights', 'Conel', 'Dadiangas East', 'Dadiangas North', 'Dadiangas South', 'Dadiangas West', 'Fatima', 'Katangawan', 'Labangal', 'Lagao', 'Ligaya', 'Mabuhay', 'Olympog', 'San Isidro', 'San Jose', 'Siguel', 'Sinawal', 'Tambler', 'Tinagacan', 'Upper Labay'];
@@ -24,12 +25,6 @@ export async function uploadPhoto(file) {
   return supabase.storage.from('photos').getPublicUrl(path).data.publicUrl;
 }
 
-export function toCsv(rows) {
-  if (!rows.length) return '';
-  const cols = Object.keys(rows[0]);
-  const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  return [cols.join(','), ...rows.map((r) => cols.map((c) => esc(r[c])).join(','))].join('\n');
-}
 export function downloadCsv(name, rows) {
   const blob = new Blob([toCsv(rows)], { type: 'text/csv' });
   const a = document.createElement('a');

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth, homeFor } from '../auth';
 import { ViewBar, useT } from '../i18n';
 import { configured } from '../supabase';
@@ -9,12 +9,14 @@ export function Nav() {
   const { profile } = useAuth();
   const tr = useT();
   const [open, setOpen] = useState(false);
+  const { key } = useLocation();
+  useEffect(() => setOpen(false), [key]); // the phone menu closes when a page opens
   return (
     <header className="nav">
       <div className="wrap">
         <Link to="/"><Logo /></Link>
         <button className="iconbtn burger" onClick={() => setOpen(!open)} aria-label={tr('Menu')}><Icon name="menu" /></button>
-        <nav className={`links ${open ? 'open' : ''}`} onClick={() => setOpen(false)}>
+        <nav className={`links ${open ? 'open' : ''}`}>
           <NavLink className="l" to="/" end>{tr('Find a pet')}</NavLink>
           <NavLink className="l" to="/about">{tr('About us')}</NavLink>
           <NavLink className="l" to="/volunteer">{tr('Be a volunteer')}</NavLink>
